@@ -1,0 +1,108 @@
+---
+import { getCollection } from 'astro:content';
+import settings from '../content/settings.json';
+import { getLucideIcon, getCategoryIcon, getPublicSvg } from '../utils/icons';
+
+interface Props {
+  activeSlug: string | null;
+}
+
+const { activeSlug } = Astro.props;
+
+const rawCategories = await getCollection('categories');
+const categories = rawCategories.sort((a, b) => a.data.order - b.data.order);
+
+const logomarkSvg = getPublicSvg('logos/logomark.svg', 'brand-mark-svg');
+const wordmarkSvg = getPublicSvg('logos/wordmark.svg', 'brand-wordmark-svg');
+const panelLeftCloseSvg = getLucideIcon('panel-left-close');
+const panelRightCloseSvg = getLucideIcon('panel-right-close');
+const houseSvg = getLucideIcon('house');
+
+const footerLinks = Array.isArray(settings.footer_links) ? settings.footer_links : [];
+---
+
+<aside class="sidebar" aria-label="Primary navigation">
+  <div class="sidebar-top">
+    <div class="sidebar-brand-row">
+      <a
+        id="brand-expand-trigger"
+        href="/"
+        class="brand-link"
+        aria-label="Architools home or expand sidebar"
+      >
+        <span class="brand-mark-wrap">
+          <Fragment set:html={logomarkSvg} />
+          <span class="brand-expand-icon" aria-hidden="true">
+            <Fragment set:html={panelRightCloseSvg} />
+          </span>
+        </span>
+        <span class="brand-wordmark">
+          <Fragment set:html={wordmarkSvg} />
+        </span>
+      </a>
+
+      <button
+        id="sidebar-collapse-btn"
+        type="button"
+        class="sidebar-collapse-btn"
+        aria-label="Collapse sidebar"
+        aria-expanded="true"
+      >
+        <Fragment set:html={panelLeftCloseSvg} />
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Categories">
+      <a
+        href="/"
+        class:list={['nav-item', { 'is-selected': activeSlug === null }]}
+        aria-label="All categories"
+        aria-current={activeSlug === null ? 'page' : undefined}
+      >
+        <span class="nav-icon" aria-hidden="true">
+          <Fragment set:html={houseSvg} />
+        </span>
+        <span class="nav-label">All categories</span>
+      </a>
+
+      {
+        categories.map((cat) => {
+          const isSelected = activeSlug === cat.id;
+          const iconSvg = getCategoryIcon(cat.data.icon, cat.data.customIcon);
+          return (
+            <a
+              href={`/category/${cat.id}/`}
+              class:list={['nav-item', { 'is-selected': isSelected }]}
+              aria-label={cat.data.name}
+              aria-current={isSelected ? 'page' : undefined}
+            >
+              <span class="nav-icon" aria-hidden="true">
+                <Fragment set:html={iconSvg} />
+              </span>
+              <span class="nav-label">{cat.data.name}</span>
+            </a>
+          );
+        })
+      }
+    </nav>
+  </div>
+
+  {
+    footerLinks.length > 0 && (
+      <footer class="sidebar-footer">
+        {footerLinks.map((item, idx) => (
+          <>
+            {idx > 0 && (
+              <span class="footer-dot" aria-hidden="true">
+                &bull;
+              </span>
+            )}
+            <a href={item.url} class="footer-link">
+              {item.label}
+            </a>
+          </>
+        ))}
+      </footer>
+    )
+  }
+</aside>

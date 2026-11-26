@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import ToolGrid from '../../components/ToolGrid.astro';
+
+export async function getStaticPaths() {
+  const categories = await getCollection('categories');
+  return categories.map((cat) => ({
+    params: { slug: cat.id },
+    props: { category: cat },
+  }));
+}
+
+const { category } = Astro.props;
+const allTools = await getCollection('tools');
+const tools = allTools
+  .filter((tool) =>
+    tool.data.categories.map((c) => c.replace(/\.json$/i, '')).includes(category.id)
+  )
+  .sort((a, b) => b.data.added.getTime() - a.data.added.getTime());
+---
+
+<Layout activeSlug={category.id} pageTitle={category.data.name}>
+  <ToolGrid title={category.data.name} tools={tools} />
+</Layout>

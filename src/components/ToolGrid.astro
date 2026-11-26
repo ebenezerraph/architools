@@ -1,0 +1,176 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { PRICE_OPTIONS } from '../config/pricing';
+import { getLucideIcon } from '../utils/icons';
+
+interface Props {
+  title: string;
+  tools: CollectionEntry<'tools'>[];
+}
+
+const { title, tools } = Astro.props;
+
+const chevronDownSvg = getLucideIcon('chevron-down');
+const arrowUpRightSvg = getLucideIcon('arrow-up-right');
+---
+
+<section class="gallery-section" aria-labelledby="toolbar-heading">
+  <div class="toolbar">
+    <h1 id="toolbar-heading" class="toolbar-title">{title}</h1>
+
+    <div class="filter-wrapper">
+      <button
+        id="filter-trigger"
+        type="button"
+        class="filter-trigger"
+        aria-expanded="false"
+        aria-controls="filter-dropdown"
+      >
+        <span>Filter</span>
+        <span class="filter-chevron" aria-hidden="true">
+          <Fragment set:html={chevronDownSvg} />
+        </span>
+      </button>
+
+      <div
+        id="filter-dropdown"
+        class="filter-dropdown"
+        role="region"
+        aria-label="Filter tools"
+        hidden
+      >
+        <p class="filter-heading">Pricing</p>
+        <div class="filter-pills">
+          {
+            PRICE_OPTIONS.map((price) => (
+              <button
+                type="button"
+                class="filter-pill"
+                data-price-filter={price}
+                aria-pressed="false"
+              >
+                {price}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tool-grid" class="tool-grid">
+    {
+      tools.map((tool) => {
+        const firstLetter = tool.data.name.trim().charAt(0).toUpperCase() || '?';
+        return (
+          <a
+            href={tool.data.url}
+            target="_blank"
+            rel="noopener"
+            class="tool-card"
+            data-price={tool.data.price}
+          >
+            <div class="tool-card-preview">
+              <div class="tool-thumb">
+                {tool.data.thumbnail ? (
+                  <img
+                    src={tool.data.thumbnail}
+                    alt={`${tool.data.name} preview`}
+                    class="tool-thumb-img"
+                    loading="lazy"
+                  />
+                ) : (
+                  <span class="tool-thumb-placeholder" aria-hidden="true">
+                    {firstLetter}
+                  </span>
+                )}
+              </div>
+
+              <div class="tool-name-row">
+                <span class="tool-name">{tool.data.name}</span>
+                <span class="tool-arrow" aria-hidden="true">
+                  <Fragment set:html={arrowUpRightSvg} />
+                </span>
+              </div>
+            </div>
+
+            <div class="tool-meta">
+              <p class="tool-description">{tool.data.description}</p>
+              <span class="tool-price-tag">{tool.data.price}</span>
+            </div>
+          </a>
+        );
+      })
+    }
+  </div>
+
+  <p id="empty-state" class="empty-state" hidden={tools.length > 0}>
+    No tools match the selected filters.
+  </p>
+</section>
+
+<script>
+  const trigger = document.getElementById('filter-trigger');
+  const dropdown = document.getElementById('filter-dropdown');
+  const pills = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-price-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.tool-card'));
+  const emptyState = document.getElementById('empty-state');
+
+  const selectedPrices = new Set<string>();
+
+  function setDropdownOpen(open: boolean) {
+    if (!trigger || !dropdown) return;
+    trigger.setAttribute('aria-expanded', String(open));
+    dropdown.hidden = !open;
+  }
+
+  function applyFilter() {
+    let visibleCount = 0;
+    cards.forEach((card) => {
+      const price = card.dataset.price || '';
+      const visible = selectedPrices.size === 0 || selectedPrices.has(price);
+      card.hidden = !visible;
+      if (visible) visibleCount += 1;
+    });
+    if (emptyState) {
+      emptyState.hidden = visibleCount > 0;
+    }
+  }
+
+  if (trigger && dropdown) {
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      setDropdownOpen(!isOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as Node;
+      if (!dropdown.hidden && !dropdown.contains(target) && !trigger.contains(target)) {
+        setDropdownOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !dropdown.hidden) {
+        setDropdownOpen(false);
+        trigger.focus();
+      }
+    });
+  }
+
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const price = pill.dataset.priceFilter;
+      if (!price) return;
+      if (selectedPrices.has(price)) {
+        selectedPrices.delete(price);
+        pill.setAttribute('aria-pressed', 'false');
+      } else {
+        selectedPrices.add(price);
+        pill.setAttribute('aria-pressed', 'true');
+      }
+      applyFilter();
+    });
+  });
+</script>

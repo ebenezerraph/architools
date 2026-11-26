@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import ToolGrid from '../components/ToolGrid.astro';
+
+const allTools = await getCollection('tools');
+const tools = allTools.sort((a, b) => b.data.added.getTime() - a.data.added.getTime());
+---
+
+<Layout activeSlug={null}>
+  <ToolGrid title="All categories" tools={tools} />
+</Layout>

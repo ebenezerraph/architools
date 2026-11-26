@@ -1,0 +1,205 @@
+media:
+  - name: thumbnails
+    label: Tool Thumbnails
+    input: public/thumbnails
+    output: /thumbnails
+    extensions: [png, jpg, jpeg, webp, avif]
+  - name: icons
+    label: Category Icons (SVG)
+    input: public/icons
+    output: /icons
+    extensions: [svg]
+  - name: banners
+    label: Ad Banners
+    input: public/banners
+    output: /banners
+    extensions: [png, jpg, jpeg, webp, avif, svg]
+
+content:
+  - name: tools
+    label: Tools
+    type: collection
+    path: src/content/tools
+    format: yaml-frontmatter
+    filename: "{fields.name}.md"
+    view:
+      fields: [name, price, added]
+      primary: name
+      sort: [added, name]
+      default:
+        sort: added
+        order: desc
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: url
+        label: URL
+        type: string
+        required: true
+        pattern:
+          regex: "^https?://.+"
+          message: "Must be a valid URL starting with http:// or https://"
+      - name: description
+        label: Description
+        type: text
+        required: true
+        description: "One sentence, about 20 to 22 words."
+      - name: categories
+        label: Categories
+        type: reference
+        options:
+          collection: categories
+          multiple: true
+          search: "name,fields.name"
+          value: "{name}"
+          label: "{fields.name}"
+      - name: price
+        label: Pricing
+        type: select
+        required: true
+        options:
+          values:
+            - Free
+            - Freemium
+            - Paid
+      - name: thumbnail
+        label: Thumbnail
+        type: image
+        required: false
+        options:
+          media: thumbnails
+      - name: added
+        label: Added Date
+        type: date
+        required: true
+
+  - name: categories
+    label: Categories
+    type: collection
+    path: src/content/categories
+    format: json
+    extension: json
+    filename: "{fields.name}.json"
+    view:
+      fields: [name, order, icon]
+      primary: name
+      sort: [order, name]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: name
+        label: Display Name
+        type: string
+        required: true
+      - name: icon
+        label: Icon (Lucide)
+        type: select
+        required: true
+        default: shapes
+        options:
+          values:
+            - house
+            - cuboid
+            - file-box
+            - earth
+            - box
+            - boxes
+            - layers
+            - ruler
+            - drafting-compass
+            - pencil-ruler
+            - building-2
+            - building
+            - landmark
+            - map
+            - map-pin
+            - sun
+            - camera
+            - palette
+            - book-open
+            - newspaper
+            - graduation-cap
+            - library
+            - scan
+            - workflow
+            - cpu
+            - sparkles
+            - shapes
+            - mountain
+            - trees
+            - lamp
+            - armchair
+            - grid-3x3
+            - layout-grid
+            - compass
+            - pen-tool
+            - wrench
+            - hammer
+            - globe
+            - image
+            - code
+      - name: customIcon
+        label: Custom Icon (SVG)
+        type: image
+        required: false
+        description: "Optional SVG upload. Overrides the Lucide icon above. Upload simple line icons only (stroke and fill are styled automatically)."
+        options:
+          media: icons
+      - name: order
+        label: Sidebar Order
+        type: number
+        required: true
+        default: 10
+
+  - name: settings
+    label: Site Settings
+    type: file
+    path: src/content/settings.json
+    format: json
+    fields:
+      - name: site_title
+        label: Site Title
+        type: string
+        required: true
+      - name: meta_description
+        label: Meta Description
+        type: text
+        required: true
+      - name: submit_tool_url
+        label: Submit a tool URL
+        type: string
+        required: true
+      - name: ad_banner
+        label: Ad Banner
+        type: object
+        fields:
+          - name: enabled
+            label: Show Ad Banner
+            type: boolean
+            default: false
+          - name: image
+            label: Banner Image
+            type: image
+            required: false
+            options:
+              media: banners
+          - name: link
+            label: Banner Link URL
+            type: string
+            required: false
+      - name: footer_links
+        label: Footer Links
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: url
+            label: URL
+            type: string
+            required: true

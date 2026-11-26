@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import Sidebar from '../components/Sidebar.astro';
+import Header from '../components/Header.astro';
+import settings from '../content/settings.json';
+
+interface Props {
+  activeSlug: string | null;
+  pageTitle?: string;
+}
+
+const { activeSlug, pageTitle } = Astro.props;
+const title = pageTitle ? `${pageTitle} — ${settings.site_title}` : settings.site_title;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={settings.meta_description} />
+    <link rel="icon" type="image/svg+xml" href="/logos/logomark.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app-shell" class="app-shell">
+      <script is:inline>
+        (function () {
+          try {
+            var shell = document.getElementById('app-shell');
+            if (!shell) return;
+            var saved = localStorage.getItem('architools:sidebar-collapsed');
+            var shouldCollapse =
+              saved !== null ? saved === 'true' : window.innerWidth < 900;
+            if (shouldCollapse) {
+              shell.classList.add('is-collapsed');
+            }
+          } catch (e) {}
+        })();
+      </script>
+
+      <Sidebar activeSlug={activeSlug} />
+
+      <main class="main-area">
+        <Header />
+        <slot />
+      </main>
+    </div>
+
+    <script>
+      const shell = document.getElementById('app-shell');
+      const collapseBtn = document.getElementById('sidebar-collapse-btn');
+      const brandExpandTrigger = document.getElementById('brand-expand-trigger');
+
+      function setCollapsed(collapsed: boolean) {
+        if (!shell) return;
+        shell.classList.toggle('is-collapsed', collapsed);
+        if (collapseBtn) {
+          collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+        }
+        try {
+          localStorage.setItem('architools:sidebar-collapsed', String(collapsed));
+        } catch (e) {}
+      }
+
+      if (collapseBtn) {
+        collapseBtn.addEventListener('click', () => {
+          setCollapsed(true);
+        });
+      }
+
+      if (brandExpandTrigger) {
+        brandExpandTrigger.addEventListener('click', (e) => {
+          if (shell && shell.classList.contains('is-collapsed')) {
+            e.preventDefault();
+            setCollapsed(false);
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
