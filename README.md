@@ -47,7 +47,7 @@ From now on, every time you save a change in Pages CMS, it commits to `main` and
 2. Enter **Display Name** (for example, `Rendering`).
 3. Choose an **Icon (Lucide)** from the dropdown list.
 4. *(Optional)* To use a custom SVG instead, upload an SVG file in **Custom Icon (SVG)**.
-   - **Important:** Custom icons should be **simple line icons** (paths/shapes without filled backgrounds). Stroke color, `1.5` stroke width, and `none` fill are applied automatically so hover and active colors match the rest of the sidebar.
+   - **Important:** Custom icons should be **simple line icons** (paths/shapes without filled backgrounds). Icons are styled automatically with a `2px` stroke, no fill, and the current text color so hover and active states match the rest of the sidebar.
 5. Set **Sidebar Order** (smaller numbers appear higher in the sidebar).
 6. Click **Save**. The new category automatically appears in the sidebar, gets its own `/category/<slug>` page, and becomes selectable on tool forms.
 

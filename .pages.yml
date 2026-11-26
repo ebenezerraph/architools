@@ -145,7 +145,7 @@ content:
         label: Custom Icon (SVG)
         type: image
         required: false
-        description: "Optional SVG upload. Overrides the Lucide icon above. Upload simple line icons only (stroke and fill are styled automatically)."
+        description: "Optional SVG upload. Overrides the Lucide icon above. Upload simple line icons only — icons are styled automatically with a 2px stroke, no fill, and the current text color."
         options:
           media: icons
       - name: order

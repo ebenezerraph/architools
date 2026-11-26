@@ -104,9 +104,15 @@ const arrowUpRightSvg = getLucideIcon('arrow-up-right');
     }
   </div>
 
-  <p id="empty-state" class="empty-state" hidden={tools.length > 0}>
-    No tools match the selected filters.
-  </p>
+  {
+    tools.length === 0 ? (
+      <p class="empty-state">No tools in this category yet.</p>
+    ) : (
+      <p id="empty-state" class="empty-state" hidden>
+        No tools match the selected filters.
+      </p>
+    )
+  }
 </section>
 
 <script>

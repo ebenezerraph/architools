@@ -1,6 +1,6 @@
 {
   "name": "BIM",
-  "icon": "shapes",
+  "icon": "box",
   "customIcon": "/icons/bim.svg",
   "order": 4
 }

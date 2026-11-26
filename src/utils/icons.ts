@@ -5,7 +5,6 @@ const LUCIDE_DIR = path.resolve(process.cwd(), 'node_modules/lucide-static/icons
 const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
 
 function sanitizeSvg(svg: string, className = 'icon-svg'): string {
-  // Ensure width/height are 16x16 and add className for CSS control
   let cleaned = svg
     .replace(/<\?xml[^>]*\?>/gi, '')
     .replace(/<!DOCTYPE[^>]*>/gi, '')
@@ -15,8 +14,8 @@ function sanitizeSvg(svg: string, className = 'icon-svg'): string {
     cleaned = cleaned.replace(/<svg\b([^>]*)>/i, (_match, attrs: string) => {
       const hasClass = /\bclass\s*=/.test(attrs);
       let nextAttrs = attrs
-        .replace(/\bwidth\s*=\s*["'][^"']*["']/gi, '')
-        .replace(/\bheight\s*=\s*["'][^"']*["']/gi, '');
+        .replace(/(?<![\w-])width\s*=\s*["'][^"']*["']/gi, '')
+        .replace(/(?<![\w-])height\s*=\s*["'][^"']*["']/gi, '');
       if (hasClass) {
         nextAttrs = nextAttrs.replace(/\bclass\s*=\s*["']([^"']*)["']/i, `class="$1 ${className}"`);
       } else {
@@ -35,7 +34,7 @@ export function getLucideIcon(name: string, className = 'icon-svg'): string {
 
   const filePath = fs.existsSync(candidate) ? candidate : fallback;
   if (!fs.existsSync(filePath)) {
-    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"></svg>';
+    return `<svg class="${className}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"></svg>`;
   }
   const raw = fs.readFileSync(filePath, 'utf-8');
   return sanitizeSvg(raw, className);
@@ -63,7 +62,7 @@ export function getPublicSvg(relPath: string, className = ''): string {
   if (!className) return raw;
   return raw.replace(/<svg\b([^>]*)>/i, (_m: string, attrs: string) => {
     if (/\bclass\s*=/.test(attrs)) {
-      return `<svg${attrs.replace(/\bclass\s*=\s*["']([^"']*)["']/i, `class="$1 ${className}"`)}>`;
+      return `<svg${attrs.replace(/\bclass\s*=/.test(attrs) ? /\bclass\s*=\s*["']([^"']*)["']/i : '', `class="$1 ${className}"`)}>`;
     }
     return `<svg class="${className}"${attrs}>`;
   });

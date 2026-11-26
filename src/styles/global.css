@@ -23,6 +23,9 @@
   --radius-8: 8px;
   --radius-full: 9999px;
 
+  /* Strokes */
+  --stroke-width: 2px;
+
   /* Layout */
   --sidebar-width-open: 274px;
   --sidebar-width-collapsed: 56px;
@@ -117,7 +120,7 @@ img {
 .brand-link {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: 1px;
   height: 32px;
   color: var(--color-white);
   flex-shrink: 0;
@@ -139,6 +142,20 @@ img {
   display: block;
 }
 
+.brand-mark-fallback {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-8);
+  background-color: var(--color-black-700);
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .brand-expand-icon {
   position: absolute;
   inset: 0;
@@ -154,13 +171,22 @@ img {
 .brand-wordmark {
   display: flex;
   align-items: center;
-  height: 20px;
+  height: 18px;
 }
 
 .brand-wordmark-svg {
-  height: 20px;
+  height: 18px;
   width: auto;
   display: block;
+}
+
+.brand-wordmark-fallback {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--color-white);
+  margin-left: var(--space-8);
 }
 
 .sidebar-collapse-btn {
@@ -203,7 +229,9 @@ img {
 }
 
 .app-shell.is-collapsed .brand-link:hover .brand-mark-svg,
-.app-shell.is-collapsed .brand-link:focus-visible .brand-mark-svg {
+.app-shell.is-collapsed .brand-link:focus-visible .brand-mark-svg,
+.app-shell.is-collapsed .brand-link:hover .brand-mark-fallback,
+.app-shell.is-collapsed .brand-link:focus-visible .brand-mark-fallback {
   opacity: 0;
 }
 
@@ -255,6 +283,12 @@ img {
   gap: 0;
 }
 
+.app-shell.is-collapsed .nav-item:hover,
+.app-shell.is-collapsed .nav-item.is-selected {
+  background-color: transparent;
+  color: var(--color-white);
+}
+
 .nav-icon {
   width: 16px;
   height: 16px;
@@ -269,18 +303,29 @@ img {
   height: 16px;
   display: block;
   stroke: currentColor;
-  stroke-width: 1.5;
   fill: none;
+}
+
+.icon-svg,
+.icon-svg * {
+  stroke-width: var(--stroke-width);
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .custom-icon-svg,
 .custom-icon-svg * {
   stroke: currentColor !important;
-  stroke-width: 1.5 !important;
+  stroke-width: var(--stroke-width) !important;
   fill: none !important;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .nav-label {
+  line-height: 20px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -338,7 +383,7 @@ img {
   justify-content: center;
   padding: var(--space-8) var(--space-12);
   border-radius: var(--radius-8);
-  border: 1.5px solid var(--color-white);
+  border: var(--stroke-width) solid var(--color-white);
   background-color: transparent;
   color: var(--color-white);
   font-size: 14px;
@@ -372,7 +417,7 @@ img {
 .gallery-section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: var(--space-12);
   width: 100%;
 }
 
@@ -521,6 +566,7 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
 }
 
 .tool-thumb-placeholder {

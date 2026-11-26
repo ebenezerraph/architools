@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import settings from '../content/settings.json';
 import { getLucideIcon, getCategoryIcon, getPublicSvg } from '../utils/icons';
+import { slugify } from '../utils/slug';
 
 interface Props {
   activeSlug: string | null;
@@ -31,13 +32,25 @@ const footerLinks = Array.isArray(settings.footer_links) ? settings.footer_links
         aria-label="Architools home or expand sidebar"
       >
         <span class="brand-mark-wrap">
-          <Fragment set:html={logomarkSvg} />
+          {
+            logomarkSvg ? (
+              <Fragment set:html={logomarkSvg} />
+            ) : (
+              <span class="brand-mark-fallback" aria-hidden="true">A</span>
+            )
+          }
           <span class="brand-expand-icon" aria-hidden="true">
             <Fragment set:html={panelRightCloseSvg} />
           </span>
         </span>
         <span class="brand-wordmark">
-          <Fragment set:html={wordmarkSvg} />
+          {
+            wordmarkSvg ? (
+              <Fragment set:html={wordmarkSvg} />
+            ) : (
+              <span class="brand-wordmark-fallback">Architools</span>
+            )
+          }
         </span>
       </a>
 
@@ -67,11 +80,12 @@ const footerLinks = Array.isArray(settings.footer_links) ? settings.footer_links
 
       {
         categories.map((cat) => {
-          const isSelected = activeSlug === cat.id;
+          const catSlug = slugify(cat.id);
+          const isSelected = activeSlug !== null && slugify(activeSlug) === catSlug;
           const iconSvg = getCategoryIcon(cat.data.icon, cat.data.customIcon);
           return (
             <a
-              href={`/category/${cat.id}/`}
+              href={`/category/${catSlug}/`}
               class:list={['nav-item', { 'is-selected': isSelected }]}
               aria-label={cat.data.name}
               aria-current={isSelected ? 'page' : undefined}
