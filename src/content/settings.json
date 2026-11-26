@@ -1,0 +1,14 @@
+{
+  "site_title": "Architools",
+  "meta_description": "A curated library of modern Architectural tools and resources.",
+  "submit_tool_url": "#",
+  "ad_banner": {
+    "enabled": false,
+    "image": "",
+    "link": ""
+  },
+  "footer_links": [
+    { "label": "About", "url": "#" },
+    { "label": "Blog", "url": "#" }
+  ]
+}
