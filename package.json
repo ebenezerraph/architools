@@ -10,5 +10,8 @@
   "dependencies": {
     "astro": "^5.8.0",
     "lucide-static": "^0.511.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
   }
 }

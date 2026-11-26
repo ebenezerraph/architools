@@ -61,7 +61,7 @@ export function getPublicSvg(relPath: string, className = ''): string {
   }
   const raw = fs.readFileSync(fullPath, 'utf-8');
   if (!className) return raw;
-  return raw.replace(/<svg\b([^>]*)>/i, (_m, attrs: string) => {
+  return raw.replace(/<svg\b([^>]*)>/i, (_m: string, attrs: string) => {
     if (/\bclass\s*=/.test(attrs)) {
       return `<svg${attrs.replace(/\bclass\s*=\s*["']([^"']*)["']/i, `class="$1 ${className}"`)}>`;
     }
