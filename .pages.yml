@@ -59,11 +59,13 @@ content:
         label: Pricing
         type: select
         required: true
+        # Keep in sync with `PRICE_OPTIONS` in `src/config/pricing.ts` (including order).
+        # Adding a new price option (e.g. "Free Trial") requires updating both places.
         options:
           values:
             - Free
-            - Freemium
             - Paid
+            - Freemium
       - name: thumbnail
         label: Thumbnail
         type: image
