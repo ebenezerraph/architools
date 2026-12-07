@@ -256,37 +256,37 @@ img {
   width: var(--sidebar-width-collapsed);
 }
 
-.app-shell.is-collapsed .brand-wordmark,
-.app-shell.is-collapsed .sidebar-collapse-btn,
-.app-shell.is-collapsed .nav-label,
-.app-shell.is-collapsed .sidebar-footer {
+.app-shell.is-collapsed .sidebar .brand-wordmark,
+.app-shell.is-collapsed .sidebar .sidebar-collapse-btn,
+.app-shell.is-collapsed .sidebar .nav-label,
+.app-shell.is-collapsed .sidebar .sidebar-footer {
   display: none;
 }
 
-.app-shell.is-collapsed .sidebar-brand-row {
+.app-shell.is-collapsed .sidebar .sidebar-brand-row {
   justify-content: center;
 }
 
-.app-shell.is-collapsed .brand-mark-wrap {
+.app-shell.is-collapsed .sidebar .brand-mark-wrap {
   cursor: pointer;
 }
 
-.app-shell.is-collapsed .brand-mark-svg,
-.app-shell.is-collapsed .brand-mark-fallback,
-.app-shell.is-collapsed .brand-expand-icon {
+.app-shell.is-collapsed .sidebar .brand-mark-svg,
+.app-shell.is-collapsed .sidebar .brand-mark-fallback,
+.app-shell.is-collapsed .sidebar .brand-expand-icon {
   transition: opacity 300ms ease-out, color 300ms ease-out;
 }
 
-.app-shell.is-collapsed .brand-link:hover .brand-mark-svg,
-.app-shell.is-collapsed .brand-link:focus-visible .brand-mark-svg,
-.app-shell.is-collapsed .brand-link:hover .brand-mark-fallback,
-.app-shell.is-collapsed .brand-link:focus-visible .brand-mark-fallback {
+.app-shell.is-collapsed .sidebar .brand-link:hover .brand-mark-svg,
+.app-shell.is-collapsed .sidebar .brand-link:focus-visible .brand-mark-svg,
+.app-shell.is-collapsed .sidebar .brand-link:hover .brand-mark-fallback,
+.app-shell.is-collapsed .sidebar .brand-link:focus-visible .brand-mark-fallback {
   opacity: 0;
   transition: opacity 300ms ease-in;
 }
 
-.app-shell.is-collapsed .brand-link:hover .brand-expand-icon,
-.app-shell.is-collapsed .brand-link:focus-visible .brand-expand-icon {
+.app-shell.is-collapsed .sidebar .brand-link:hover .brand-expand-icon,
+.app-shell.is-collapsed .sidebar .brand-link:focus-visible .brand-expand-icon {
   opacity: 1;
   color: var(--color-white);
   transition: opacity 300ms ease-in, color 300ms ease-in;
@@ -330,7 +330,7 @@ img {
   outline-offset: -2px;
 }
 
-.app-shell.is-collapsed .nav-item {
+.app-shell.is-collapsed .sidebar .nav-item {
   width: 32px;
   height: 28px;
   padding: var(--space-4) var(--space-8);
@@ -338,8 +338,8 @@ img {
   gap: 0;
 }
 
-.app-shell.is-collapsed .nav-item:hover,
-.app-shell.is-collapsed .nav-item.is-selected {
+.app-shell.is-collapsed .sidebar .nav-item:hover,
+.app-shell.is-collapsed .sidebar .nav-item.is-selected {
   background-color: transparent;
   color: var(--color-white);
 }
