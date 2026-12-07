@@ -4,22 +4,34 @@ import settings from '../content/settings.json';
 const showAd = Boolean(settings.ad_banner?.enabled && settings.ad_banner?.image);
 const adImage = settings.ad_banner?.image || '';
 const adLink = settings.ad_banner?.link || '';
+const advertiseUrl = settings.advertise_url || '#';
+const submitToolUrl = settings.submit_tool_url || '#';
 ---
 
 <header class="site-header">
-  <a
-    href={settings.submit_tool_url || '#'}
-    class="submit-btn"
-    target={settings.submit_tool_url && settings.submit_tool_url !== '#' ? '_blank' : undefined}
-    rel={settings.submit_tool_url && settings.submit_tool_url !== '#' ? 'noopener noreferrer' : undefined}
-  >
-    Submit a tool
-  </a>
+  <div class="header-actions">
+    <a
+      href={advertiseUrl}
+      class="header-btn header-btn-secondary"
+      target="_blank"
+      rel="noopener"
+    >
+      Advertise with us
+    </a>
+    <a
+      href={submitToolUrl}
+      class="header-btn header-btn-primary"
+      target="_blank"
+      rel="noopener"
+    >
+      Submit a tool
+    </a>
+  </div>
 
   {
     showAd && (
       adLink ? (
-        <a href={adLink} class="ad-slot" target="_blank" rel="noopener noreferrer">
+        <a href={adLink} class="ad-slot" target="_blank" rel="noopener">
           <img src={adImage} alt="Sponsored banner" class="ad-slot-img" />
         </a>
       ) : (

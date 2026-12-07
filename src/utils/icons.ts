@@ -52,6 +52,12 @@ export function getCategoryIcon(iconName: string, customIcon?: string | null): s
   return getLucideIcon(iconName, 'icon-svg');
 }
 
+export function publicFileExists(relPath: string): boolean {
+  const cleanRel = relPath.replace(/^\/+/, '');
+  const fullPath = path.resolve(PUBLIC_DIR, cleanRel);
+  return fullPath.startsWith(PUBLIC_DIR) && fs.existsSync(fullPath);
+}
+
 export function getPublicSvg(relPath: string, className = ''): string {
   const cleanRel = relPath.replace(/^\/+/, '');
   const fullPath = path.resolve(PUBLIC_DIR, cleanRel);

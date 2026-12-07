@@ -1,0 +1,160 @@
+---
+import { getCollection } from 'astro:content';
+import settings from '../content/settings.json';
+import { getLucideIcon, getCategoryIcon, getPublicSvg } from '../utils/icons';
+import { slugify } from '../utils/slug';
+
+interface Props {
+  activeSlug: string | null;
+}
+
+const { activeSlug } = Astro.props;
+
+const rawCategories = await getCollection('categories');
+const categories = rawCategories.sort((a, b) => a.data.order - b.data.order);
+
+const logomarkSvg = getPublicSvg('logos/logomark.svg', 'brand-mark-svg');
+const wordmarkSvg = getPublicSvg('logos/wordmark.svg', 'brand-wordmark-svg');
+const panelLeftSvg = getLucideIcon('panel-left');
+const panelLeftCloseSvg = getLucideIcon('panel-left-close');
+const xSvg = getLucideIcon('x');
+const houseSvg = getLucideIcon('house');
+
+const footerLinks = Array.isArray(settings.footer_links) ? settings.footer_links : [];
+---
+
+<header class="mobile-topbar">
+  <a href="/" class="brand-link" aria-label="Architools home">
+    <span class="brand-mark-wrap">
+      {
+        logomarkSvg ? (
+          <Fragment set:html={logomarkSvg} />
+        ) : (
+          <span class="brand-mark-fallback" aria-hidden="true">A</span>
+        )
+      }
+    </span>
+    <span class="brand-wordmark">
+      {
+        wordmarkSvg ? (
+          <Fragment set:html={wordmarkSvg} />
+        ) : (
+          <span class="brand-wordmark-fallback">Architools</span>
+        )
+      }
+    </span>
+  </a>
+
+  <button
+    id="mobile-menu-open-btn"
+    type="button"
+    class="panel-toggle-btn"
+    aria-label="Open menu"
+    aria-expanded="false"
+    aria-controls="mobile-menu"
+  >
+    <span class="panel-icon-rest" aria-hidden="true">
+      <Fragment set:html={panelLeftSvg} />
+    </span>
+    <span class="panel-icon-hover" aria-hidden="true">
+      <Fragment set:html={panelLeftCloseSvg} />
+    </span>
+  </button>
+</header>
+
+<div
+  id="mobile-menu"
+  class="mobile-menu"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Navigation menu"
+  hidden
+>
+  <div class="mobile-menu-top">
+    <div class="sidebar-brand-row">
+      <a href="/" class="brand-link" aria-label="Architools home">
+        <span class="brand-mark-wrap">
+          {
+            logomarkSvg ? (
+              <Fragment set:html={logomarkSvg} />
+            ) : (
+              <span class="brand-mark-fallback" aria-hidden="true">A</span>
+            )
+          }
+        </span>
+        <span class="brand-wordmark">
+          {
+            wordmarkSvg ? (
+              <Fragment set:html={wordmarkSvg} />
+            ) : (
+              <span class="brand-wordmark-fallback">Architools</span>
+            )
+          }
+        </span>
+      </a>
+
+      <button
+        id="mobile-menu-close-btn"
+        type="button"
+        class="mobile-close-btn"
+        aria-label="Close menu"
+      >
+        <Fragment set:html={xSvg} />
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Mobile categories">
+      <a
+        href="/"
+        class:list={['nav-item', { 'is-selected': activeSlug === null }]}
+        aria-current={activeSlug === null ? 'page' : undefined}
+        data-mobile-nav-link
+      >
+        <span class="nav-icon" aria-hidden="true">
+          <Fragment set:html={houseSvg} />
+        </span>
+        <span class="nav-label">All categories</span>
+      </a>
+
+      {
+        categories.map((cat) => {
+          const catSlug = slugify(cat.id);
+          const isSelected = activeSlug !== null && slugify(activeSlug) === catSlug;
+          const iconSvg = getCategoryIcon(cat.data.icon, cat.data.customIcon);
+          return (
+            <a
+              href={`/category/${catSlug}/`}
+              class:list={['nav-item', { 'is-selected': isSelected }]}
+              aria-current={isSelected ? 'page' : undefined}
+              data-mobile-nav-link
+            >
+              <span class="nav-icon" aria-hidden="true">
+                <Fragment set:html={iconSvg} />
+              </span>
+              <span class="nav-label">{cat.data.name}</span>
+            </a>
+          );
+        })
+      }
+    </nav>
+  </div>
+
+  {
+    footerLinks.length > 0 && (
+      <footer class="sidebar-footer">
+        {footerLinks.map((item, idx) => (
+          <>
+            {idx > 0 && (
+              <span class="footer-dot" aria-hidden="true">
+                &bull;
+              </span>
+            )}
+            <a href={item.url} class="footer-link">
+              {item.label}
+            </a>
+          </>
+        ))}
+      </footer>
+    )
+  }
+</div>

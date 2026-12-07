@@ -145,7 +145,7 @@ content:
         label: Custom Icon (SVG)
         type: image
         required: false
-        description: "Optional SVG upload. Overrides the Lucide icon above. Upload simple line icons only — icons are styled automatically with a 2px stroke, no fill, and the current text color."
+        description: "Optional SVG upload. Overrides the Lucide icon above. Upload simple line icons only. Icons are styled automatically with a 1.5px stroke, no fill, and the current text color."
         options:
           media: icons
       - name: order
@@ -168,10 +168,20 @@ content:
         label: Meta Description
         type: text
         required: true
+      - name: advertise_url
+        label: Advertise with us URL
+        type: string
+        required: true
+        default: "#"
       - name: submit_tool_url
         label: Submit a tool URL
         type: string
         required: true
+      - name: copyright_text
+        label: Footer text
+        type: string
+        required: true
+        default: "© 2026. Built by Ebenezer Raphael"
       - name: ad_banner
         label: Ad Banner
         type: object

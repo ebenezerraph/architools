@@ -47,14 +47,15 @@ From now on, every time you save a change in Pages CMS, it commits to `main` and
 2. Enter **Display Name** (for example, `Rendering`).
 3. Choose an **Icon (Lucide)** from the dropdown list.
 4. *(Optional)* To use a custom SVG instead, upload an SVG file in **Custom Icon (SVG)**.
-   - **Important:** Custom icons should be **simple line icons** (paths/shapes without filled backgrounds). Icons are styled automatically with a `2px` stroke, no fill, and the current text color so hover and active states match the rest of the sidebar.
+   - **Important:** Custom icons should be **simple line icons** (paths/shapes without filled backgrounds). Icons are styled automatically with a `1.5px` stroke, no fill, and the current text color so hover and active states match the rest of the sidebar.
 5. Set **Sidebar Order** (smaller numbers appear higher in the sidebar).
 6. Click **Save**. The new category automatically appears in the sidebar, gets its own `/category/<slug>` page, and becomes selectable on tool forms.
 
-### Change the "Submit a tool" link
+### Change the "Submit a tool" link, "Advertise with us" link, or footer text
 1. Open **Site Settings** in Pages CMS.
-2. Update **Submit a tool URL** with your form or page link (e.g., a Tally, Typeform, or Google Form URL).
-3. Click **Save**.
+2. Update **Submit a tool URL** or **Advertise with us URL** with your form or page link (e.g., a Tally, Typeform, or Google Form URL).
+3. Update **Footer text** to change the copyright line at the bottom of every page.
+4. Click **Save**.
 
 ### Set or remove the AD banner
 1. Open **Site Settings** in Pages CMS and scroll to **Ad Banner**.

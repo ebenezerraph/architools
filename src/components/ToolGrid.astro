@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { PRICE_OPTIONS } from '../config/pricing';
-import { getLucideIcon } from '../utils/icons';
+import { getLucideIcon, publicFileExists } from '../utils/icons';
 
 interface Props {
   title: string;
@@ -12,6 +12,11 @@ const { title, tools } = Astro.props;
 
 const chevronDownSvg = getLucideIcon('chevron-down');
 const arrowUpRightSvg = getLucideIcon('arrow-up-right');
+
+const hasNoToolsIllustration = publicFileExists('illustrations/no-tools.svg');
+const hasNoResultsIllustration = publicFileExists('illustrations/no-results.svg');
+const hammerFallbackSvg = !hasNoToolsIllustration ? getLucideIcon('hammer') : '';
+const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x') : '';
 ---
 
 <section class="gallery-section" aria-labelledby="toolbar-heading">
@@ -49,7 +54,20 @@ const arrowUpRightSvg = getLucideIcon('arrow-up-right');
                 data-price-filter={price}
                 aria-pressed="false"
               >
-                {price}
+                <span>{price}</span>
+                <svg
+                  class="filter-pill-x"
+                  width="8"
+                  height="8"
+                  viewBox="0 0 8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M0 0 L8 8 M8 0 L0 8" />
+                </svg>
               </button>
             ))
           }
@@ -58,59 +76,93 @@ const arrowUpRightSvg = getLucideIcon('arrow-up-right');
     </div>
   </div>
 
-  <div id="tool-grid" class="tool-grid">
-    {
-      tools.map((tool) => {
-        const firstLetter = tool.data.name.trim().charAt(0).toUpperCase() || '?';
-        return (
-          <a
-            href={tool.data.url}
-            target="_blank"
-            rel="noopener"
-            class="tool-card"
-            data-price={tool.data.price}
-          >
-            <div class="tool-card-preview">
-              <div class="tool-thumb">
-                {tool.data.thumbnail ? (
-                  <img
-                    src={tool.data.thumbnail}
-                    alt={`${tool.data.name} preview`}
-                    class="tool-thumb-img"
-                    loading="lazy"
-                  />
-                ) : (
-                  <span class="tool-thumb-placeholder" aria-hidden="true">
-                    {firstLetter}
-                  </span>
-                )}
-              </div>
-
-              <div class="tool-name-row">
-                <span class="tool-name">{tool.data.name}</span>
-                <span class="tool-arrow" aria-hidden="true">
-                  <Fragment set:html={arrowUpRightSvg} />
-                </span>
-              </div>
-            </div>
-
-            <div class="tool-meta">
-              <p class="tool-description">{tool.data.description}</p>
-              <span class="tool-price-tag">{tool.data.price}</span>
-            </div>
-          </a>
-        );
-      })
-    }
-  </div>
-
   {
     tools.length === 0 ? (
-      <p class="empty-state">No tools in this category yet.</p>
+      <div class="empty-state">
+        {
+          hasNoToolsIllustration ? (
+            <img
+              src="/illustrations/no-tools.svg"
+              alt=""
+              width="64"
+              height="64"
+              class="empty-state-img"
+            />
+          ) : (
+            <span class="empty-state-fallback" aria-hidden="true">
+              <Fragment set:html={hammerFallbackSvg} />
+            </span>
+          )
+        }
+        <p class="empty-state-text">No tools in this category yet.</p>
+      </div>
     ) : (
-      <p id="empty-state" class="empty-state" hidden>
-        No tools match the selected filters.
-      </p>
+      <>
+        <div id="tool-grid" class="tool-grid">
+          {
+            tools.map((tool) => {
+              const firstLetter = tool.data.name.trim().charAt(0).toUpperCase() || '?';
+              return (
+                <a
+                  href={tool.data.url}
+                  target="_blank"
+                  rel="noopener"
+                  class="tool-card"
+                  data-price={tool.data.price}
+                >
+                  <div class="tool-card-preview">
+                    <div class="tool-thumb">
+                      {tool.data.thumbnail ? (
+                        <img
+                          src={tool.data.thumbnail}
+                          alt={`${tool.data.name} preview`}
+                          class="tool-thumb-img"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span class="tool-thumb-placeholder" aria-hidden="true">
+                          {firstLetter}
+                        </span>
+                      )}
+                    </div>
+
+                    <div class="tool-name-row">
+                      <span class="tool-name">{tool.data.name}</span>
+                      <span class="tool-arrow" aria-hidden="true">
+                        <Fragment set:html={arrowUpRightSvg} />
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="tool-meta">
+                    <p class="tool-description">{tool.data.description}</p>
+                    <span class="tool-price-tag">{tool.data.price}</span>
+                  </div>
+                </a>
+              );
+            })
+          }
+        </div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          {
+            hasNoResultsIllustration ? (
+              <img
+                src="/illustrations/no-results.svg"
+                alt=""
+                width="64"
+                height="64"
+                class="empty-state-img"
+              />
+            ) : (
+              <span class="empty-state-fallback" aria-hidden="true">
+                <Fragment set:html={funnelXFallbackSvg} />
+              </span>
+            )
+          }
+          <p class="empty-state-text">No tools match the selected filters.</p>
+        </div>
+      </>
     )
   }
 </section>
@@ -120,6 +172,7 @@ const arrowUpRightSvg = getLucideIcon('arrow-up-right');
   const dropdown = document.getElementById('filter-dropdown');
   const pills = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-price-filter]'));
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.tool-card'));
+  const toolGrid = document.getElementById('tool-grid');
   const emptyState = document.getElementById('empty-state');
 
   const selectedPrices = new Set<string>();
@@ -138,6 +191,9 @@ const arrowUpRightSvg = getLucideIcon('arrow-up-right');
       card.hidden = !visible;
       if (visible) visibleCount += 1;
     });
+    if (toolGrid) {
+      toolGrid.hidden = visibleCount === 0;
+    }
     if (emptyState) {
       emptyState.hidden = visibleCount > 0;
     }

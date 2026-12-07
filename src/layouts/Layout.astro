@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Sidebar from '../components/Sidebar.astro';
+import MobileNav from '../components/MobileNav.astro';
 import Header from '../components/Header.astro';
 import settings from '../content/settings.json';
 
@@ -11,6 +12,7 @@ interface Props {
 
 const { activeSlug, pageTitle } = Astro.props;
 const title = pageTitle ? `${pageTitle} | ${settings.site_title}` : settings.site_title;
+const copyrightText = settings.copyright_text || '© 2026. Built by Ebenezer Raphael';
 ---
 
 <!doctype html>
@@ -45,11 +47,13 @@ const title = pageTitle ? `${pageTitle} | ${settings.site_title}` : settings.sit
         })();
       </script>
 
+      <MobileNav activeSlug={activeSlug} />
       <Sidebar activeSlug={activeSlug} />
 
       <main class="main-area">
         <Header />
         <slot />
+        <footer class="page-footer">{copyrightText}</footer>
       </main>
     </div>
 
@@ -69,7 +73,11 @@ const title = pageTitle ? `${pageTitle} | ${settings.site_title}` : settings.sit
         } catch (e) {}
       }
 
-      if (collapseBtn) {
+      if (collapseBtn && shell) {
+        collapseBtn.setAttribute(
+          'aria-expanded',
+          String(!shell.classList.contains('is-collapsed'))
+        );
         collapseBtn.addEventListener('click', () => {
           setCollapsed(true);
         });
@@ -83,6 +91,50 @@ const title = pageTitle ? `${pageTitle} | ${settings.site_title}` : settings.sit
           }
         });
       }
+
+      // Mobile menu
+      const mobileOpenBtn = document.getElementById('mobile-menu-open-btn');
+      const mobileCloseBtn = document.getElementById('mobile-menu-close-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const mobileNavLinks = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>('[data-mobile-nav-link]')
+      );
+
+      function setMobileMenuOpen(open: boolean) {
+        if (!mobileMenu || !mobileOpenBtn) return;
+        mobileMenu.hidden = !open;
+        mobileOpenBtn.setAttribute('aria-expanded', String(open));
+        document.body.classList.toggle('is-menu-open', open);
+        if (open) {
+          mobileCloseBtn?.focus();
+        } else {
+          mobileOpenBtn.focus();
+        }
+      }
+
+      if (mobileOpenBtn && mobileMenu) {
+        mobileOpenBtn.addEventListener('click', () => {
+          setMobileMenuOpen(true);
+        });
+      }
+
+      if (mobileCloseBtn) {
+        mobileCloseBtn.addEventListener('click', () => {
+          setMobileMenuOpen(false);
+        });
+      }
+
+      mobileNavLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          setMobileMenuOpen(false);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mobileMenu && !mobileMenu.hidden) {
+          setMobileMenuOpen(false);
+        }
+      });
     </script>
   </body>
 </html>
