@@ -870,7 +870,7 @@ img {
   }
 }
 
-@media (min-width: 425px) and (max-width: 768px) {
+@media (min-width: 426px) and (max-width: 768px) {
   .sidebar {
     position: fixed;
     top: 0;
@@ -894,7 +894,7 @@ img {
   }
 }
 
-@media (max-width: 424px) {
+@media (max-width: 425px) {
   .app-shell {
     flex-direction: column;
   }

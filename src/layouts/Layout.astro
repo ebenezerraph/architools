@@ -37,7 +37,7 @@ const copyrightText = settings.copyright_text || '© 2026. Built by Ebenezer Rap
           try {
             var shell = document.getElementById('app-shell');
             if (!shell) return;
-            var isOverlayRange = window.matchMedia('(min-width: 425px) and (max-width: 768px)').matches;
+            var isOverlayRange = window.matchMedia('(min-width: 426px) and (max-width: 768px)').matches;
             var shouldCollapse;
             if (isOverlayRange) {
               shouldCollapse = true;
@@ -71,7 +71,7 @@ const copyrightText = settings.copyright_text || '© 2026. Built by Ebenezer Rap
       const sidebarNavLinks = Array.from(
         document.querySelectorAll<HTMLAnchorElement>('.sidebar .nav-item')
       );
-      const overlayMedia = window.matchMedia('(min-width: 425px) and (max-width: 768px)');
+      const overlayMedia = window.matchMedia('(min-width: 426px) and (max-width: 768px)');
 
       function setCollapsed(collapsed: boolean, persist = true) {
         if (!shell) return;
