@@ -730,6 +730,15 @@ img {
   height: 100%;
   object-fit: cover;
   object-position: top center;
+  transform: scale(1);
+  transform-origin: center;
+  transition: transform 300ms ease-in;
+}
+
+.tool-card:hover .tool-thumb-img,
+.tool-card:focus-visible .tool-thumb-img {
+  transform: scale(1.2);
+  transition: transform 300ms ease-out;
 }
 
 .tool-thumb-placeholder {
@@ -764,13 +773,15 @@ img {
   color: var(--color-white);
   flex-shrink: 0;
   opacity: 0;
-  transition: opacity 300ms ease-in;
+  transform: translate(-8px, 8px);
+  transition: opacity 300ms ease-in, transform 300ms ease-in;
 }
 
 .tool-card:hover .tool-arrow,
 .tool-card:focus-visible .tool-arrow {
   opacity: 1;
-  transition: opacity 300ms ease-out;
+  transform: translate(0, 0);
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
 }
 
 .tool-meta {
