@@ -870,7 +870,31 @@ img {
   }
 }
 
+@media (min-width: 425px) and (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 40;
+  }
+
+  .main-area {
+    margin-left: var(--sidebar-width-collapsed);
+  }
+}
+
 @media (max-width: 599px) {
+  .tool-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .empty-state {
+    min-height: 320px;
+  }
+}
+
+@media (max-width: 424px) {
   .app-shell {
     flex-direction: column;
   }
@@ -898,14 +922,6 @@ img {
 
   .main-area {
     min-height: calc(100vh - 64px);
-  }
-
-  .tool-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .empty-state {
-    min-height: 320px;
   }
 }
 
