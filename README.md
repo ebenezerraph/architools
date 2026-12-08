@@ -16,10 +16,6 @@ Architecture software and resources are spread across a lot of websites, and new
 - Suggest a tool through the Submit a tool button
 - Use it comfortably on desktop, tablet and phone
 
-## Categories
-
-The directory currently covers 3D Modelling, CAD, Site Analysis and BIM. New categories can be added at any time, each with its own icon.
-
 ## How it's curated
 
 Tools are picked by hand, with a focus on good, modern tools and resources. The goal is a small, reliable directory rather than an endless list.
