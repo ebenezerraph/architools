@@ -20,7 +20,8 @@ const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x')
 ---
 
 <section class="gallery-section" aria-labelledby="toolbar-heading">
-  <div class="toolbar">
+  <div id="toolbar-sentinel" class="toolbar-sentinel" aria-hidden="true"></div>
+  <div id="toolbar" class="toolbar">
     <h1 id="toolbar-heading" class="toolbar-title">{title}</h1>
 
     <div class="filter-wrapper">
@@ -235,4 +236,19 @@ const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x')
       applyFilter();
     });
   });
+
+  const toolbar = document.getElementById('toolbar');
+  const sentinel = document.getElementById('toolbar-sentinel');
+  if (toolbar && sentinel && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const stuck = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        toolbar.classList.toggle('is-stuck', stuck);
+      },
+      { threshold: 0 }
+    );
+    observer.observe(sentinel);
+  }
 </script>
