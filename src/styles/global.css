@@ -259,8 +259,7 @@ img {
 
 .app-shell.is-collapsed .sidebar .brand-wordmark,
 .app-shell.is-collapsed .sidebar .sidebar-collapse-btn,
-.app-shell.is-collapsed .sidebar .nav-label,
-.app-shell.is-collapsed .sidebar .sidebar-footer {
+.app-shell.is-collapsed .sidebar .nav-label {
   display: none;
 }
 
@@ -387,32 +386,6 @@ img {
   text-overflow: ellipsis;
 }
 
-/* Footer */
-.sidebar-footer {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--color-grey);
-  flex-shrink: 0;
-}
-
-.footer-link {
-  transition: color 75ms ease-out;
-}
-
-.footer-link:hover {
-  color: var(--color-white);
-}
-
-.footer-dot {
-  color: var(--color-grey);
-  user-select: none;
-}
-
 /* Mobile Top Bar & Overlay Menu (hidden on desktop) */
 .mobile-topbar {
   display: none;
@@ -441,6 +414,17 @@ img {
   gap: var(--space-24);
   min-height: 0;
   flex: 1;
+}
+
+.mobile-menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  flex-shrink: 0;
+}
+
+.mobile-menu-actions .header-btn {
+  width: 100%;
 }
 
 .mobile-close-btn {
@@ -484,14 +468,14 @@ img {
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-8);
-  height: 30px;
+  height: 32px;
 }
 
 .header-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 30px;
+  height: 32px;
   padding: var(--space-8) var(--space-12);
   border-radius: var(--radius-6);
   border: none;
@@ -912,6 +896,24 @@ img {
     left: 0;
     height: 100vh;
     z-index: 40;
+    touch-action: pan-y;
+  }
+
+  .app-shell.is-collapsed .sidebar .brand-mark-svg,
+  .app-shell.is-collapsed .sidebar .brand-mark-fallback {
+    opacity: 0;
+  }
+
+  .app-shell.is-collapsed .sidebar .brand-expand-icon {
+    opacity: 1;
+    color: var(--color-grey);
+    transition: color 150ms ease-out;
+  }
+
+  .app-shell.is-collapsed .sidebar .brand-link:hover .brand-expand-icon,
+  .app-shell.is-collapsed .sidebar .brand-link:focus-visible .brand-expand-icon {
+    color: var(--color-white);
+    transition: color 150ms ease-in;
   }
 
   .main-area {

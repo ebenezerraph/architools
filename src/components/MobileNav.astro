@@ -20,7 +20,8 @@ const panelLeftCloseSvg = getLucideIcon('panel-left-close');
 const xSvg = getLucideIcon('x');
 const houseSvg = getLucideIcon('house');
 
-const footerLinks = Array.isArray(settings.footer_links) ? settings.footer_links : [];
+const advertiseUrl = settings.advertise_url || '#';
+const submitToolUrl = settings.submit_tool_url || '#';
 ---
 
 <header class="mobile-topbar">
@@ -139,22 +140,22 @@ const footerLinks = Array.isArray(settings.footer_links) ? settings.footer_links
     </nav>
   </div>
 
-  {
-    footerLinks.length > 0 && (
-      <footer class="sidebar-footer">
-        {footerLinks.map((item, idx) => (
-          <>
-            {idx > 0 && (
-              <span class="footer-dot" aria-hidden="true">
-                &bull;
-              </span>
-            )}
-            <a href={item.url} class="footer-link">
-              {item.label}
-            </a>
-          </>
-        ))}
-      </footer>
-    )
-  }
+  <div class="mobile-menu-actions">
+    <a
+      href={advertiseUrl}
+      class="header-btn header-btn-secondary"
+      target="_blank"
+      rel="noopener"
+    >
+      Advertise with us
+    </a>
+    <a
+      href={submitToolUrl}
+      class="header-btn header-btn-primary"
+      target="_blank"
+      rel="noopener"
+    >
+      Submit a tool
+    </a>
+  </div>
 </div>

@@ -1,6 +1,5 @@
 ---
 import { getCollection } from 'astro:content';
-import settings from '../content/settings.json';
 import { getLucideIcon, getCategoryIcon, getPublicSvg } from '../utils/icons';
 import { slugify } from '../utils/slug';
 
@@ -19,8 +18,6 @@ const panelLeftSvg = getLucideIcon('panel-left');
 const panelLeftCloseSvg = getLucideIcon('panel-left-close');
 const panelRightCloseSvg = getLucideIcon('panel-right-close');
 const houseSvg = getLucideIcon('house');
-
-const footerLinks = Array.isArray(settings.footer_links) ? settings.footer_links : [];
 ---
 
 <aside class="sidebar" aria-label="Primary navigation">
@@ -106,23 +103,4 @@ const footerLinks = Array.isArray(settings.footer_links) ? settings.footer_links
       }
     </nav>
   </div>
-
-  {
-    footerLinks.length > 0 && (
-      <footer class="sidebar-footer">
-        {footerLinks.map((item, idx) => (
-          <>
-            {idx > 0 && (
-              <span class="footer-dot" aria-hidden="true">
-                &bull;
-              </span>
-            )}
-            <a href={item.url} class="footer-link">
-              {item.label}
-            </a>
-          </>
-        ))}
-      </footer>
-    )
-  }
 </aside>

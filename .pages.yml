@@ -202,16 +202,3 @@ content:
             label: Banner Link URL
             type: string
             required: false
-      - name: footer_links
-        label: Footer Links
-        type: object
-        list: true
-        fields:
-          - name: label
-            label: Label
-            type: string
-            required: true
-          - name: url
-            label: URL
-            type: string
-            required: true

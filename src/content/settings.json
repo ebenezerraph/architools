@@ -8,9 +8,5 @@
     "image": "",
     "link": ""
   },
-  "footer_links": [
-    { "label": "About", "url": "#" },
-    { "label": "Blog", "url": "#" }
-  ],
   "copyright_text": "© 2026. Built by Ebenezer Raphael"
 }

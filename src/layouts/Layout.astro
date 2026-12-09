@@ -164,6 +164,72 @@ const chevronDownSvg = getLucideIcon('chevron-down');
         }
       });
 
+      // Tablet overlay sidebar swipe (426px to 1024px)
+      if (sidebar && shell) {
+        const SWIPE_THRESHOLD = 24;
+        const VERTICAL_LOCK_THRESHOLD = 8;
+        let isPointerDown = false;
+        let suppressNextClick = false;
+        let activePointerId = -1;
+        let startX = 0;
+        let startY = 0;
+
+        sidebar.addEventListener(
+          'click',
+          (e) => {
+            if (suppressNextClick) {
+              e.preventDefault();
+              e.stopPropagation();
+              suppressNextClick = false;
+            }
+          },
+          true
+        );
+
+        sidebar.addEventListener('pointerdown', (e) => {
+          if (!overlayMedia.matches) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          isPointerDown = true;
+          activePointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!isPointerDown || e.pointerId !== activePointerId) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+
+          if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > VERTICAL_LOCK_THRESHOLD) {
+            isPointerDown = false;
+            return;
+          }
+
+          if (Math.abs(dx) >= SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
+            isPointerDown = false;
+            suppressNextClick = true;
+            window.setTimeout(() => {
+              suppressNextClick = false;
+            }, 250);
+
+            if (dx > 0 && shell.classList.contains('is-collapsed')) {
+              setCollapsed(false, false);
+            } else if (dx < 0 && !shell.classList.contains('is-collapsed')) {
+              setCollapsed(true, false);
+            }
+          }
+        });
+
+        function cancelSwipe(e: PointerEvent) {
+          if (isPointerDown && e.pointerId === activePointerId) {
+            isPointerDown = false;
+          }
+        }
+
+        window.addEventListener('pointerup', cancelSwipe);
+        window.addEventListener('pointercancel', cancelSwipe);
+      }
+
       // Mobile menu
       const mobileOpenBtn = document.getElementById('mobile-menu-open-btn');
       const mobileCloseBtn = document.getElementById('mobile-menu-close-btn');
