@@ -4,6 +4,7 @@ import Sidebar from '../components/Sidebar.astro';
 import MobileNav from '../components/MobileNav.astro';
 import Header from '../components/Header.astro';
 import settings from '../content/settings.json';
+import { getLucideIcon } from '../utils/icons';
 
 interface Props {
   activeSlug: string | null;
@@ -13,6 +14,7 @@ interface Props {
 const { activeSlug, pageTitle } = Astro.props;
 const title = pageTitle ? `${pageTitle} | ${settings.site_title}` : settings.site_title;
 const copyrightText = settings.copyright_text || '© 2026. Built by Ebenezer Raphael';
+const chevronDownSvg = getLucideIcon('chevron-down');
 ---
 
 <!doctype html>
@@ -61,6 +63,17 @@ const copyrightText = settings.copyright_text || '© 2026. Built by Ebenezer Rap
         <slot />
         <footer class="page-footer">{copyrightText}</footer>
       </main>
+
+      <button
+        id="back-to-top-btn"
+        type="button"
+        class="back-to-top-btn"
+        aria-label="Back to top"
+      >
+        <span class="back-to-top-icon" aria-hidden="true">
+          <Fragment set:html={chevronDownSvg} />
+        </span>
+      </button>
     </div>
 
     <script>
@@ -194,6 +207,21 @@ const copyrightText = settings.copyright_text || '© 2026. Built by Ebenezer Rap
           setMobileMenuOpen(false);
         }
       });
+
+      // Back to top button (mobile)
+      const backToTopBtn = document.getElementById('back-to-top-btn');
+
+      if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', () => {
+          const prefersReducedMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+          ).matches;
+          window.scrollTo({
+            top: 0,
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          });
+        });
+      }
     </script>
   </body>
 </html>
