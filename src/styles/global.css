@@ -1,9 +1,9 @@
 :root {
   /* Colors */
-  --color-black-900: #050505;
-  --color-black-800: #0f0f0f;
-  --color-black-700: #1c1c1c;
-  --color-grey: #a5a5a5;
+  --color-black-900: #0a0a0a;
+  --color-black-800: #171717;
+  --color-black-700: #262626;
+  --color-grey: #a3a3a3;
   --color-white: #fafafa;
 
   /* Typography */
@@ -88,6 +88,7 @@ img {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -1030,6 +1031,7 @@ img {
 
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
