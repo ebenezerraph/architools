@@ -13,7 +13,10 @@ interface Props {
 
 const { activeSlug, pageTitle } = Astro.props;
 const title = pageTitle ? `${pageTitle} | ${settings.site_title}` : settings.site_title;
-const copyrightText = settings.copyright_text || '© 2026. Built by Ebenezer Raphael';
+const currentYear = new Date().getFullYear();
+const copyrightText = settings.copyright_text || 'Built by';
+const creditName = settings.credit_name || 'Ebenezer Raphael';
+const creditUrl = (settings.credit_url || '').trim();
 const chevronDownSvg = getLucideIcon('chevron-down');
 ---
 
@@ -61,7 +64,23 @@ const chevronDownSvg = getLucideIcon('chevron-down');
       <main class="main-area">
         <Header />
         <slot />
-        <footer class="page-footer">{copyrightText}</footer>
+        <footer class="page-footer">
+          &copy; {currentYear}. {copyrightText}{' '}
+          {
+            creditUrl ? (
+              <a
+                href={creditUrl}
+                class="page-footer-link"
+                target="_blank"
+                rel="noopener"
+              >
+                {creditName}
+              </a>
+            ) : (
+              creditName
+            )
+          }
+        </footer>
       </main>
 
       <button

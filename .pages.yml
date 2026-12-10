@@ -180,10 +180,23 @@ content:
         type: string
         required: true
       - name: copyright_text
-        label: Footer text
+        label: Footer text (before the name)
         type: string
         required: true
-        default: "© 2026. Built by Ebenezer Raphael"
+        default: "Built by"
+      - name: credit_name
+        label: Footer credit name
+        type: string
+        required: true
+        default: "Ebenezer Raphael"
+      - name: credit_url
+        label: Footer credit link
+        type: string
+        required: false
+        description: "Leave empty to show the name without a link"
+        pattern:
+          regex: "^https?://.+"
+          message: "Must be a valid URL starting with http:// or https://"
       - name: ad_banner
         label: Ad Banner
         type: object
