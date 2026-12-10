@@ -3,12 +3,10 @@
   "meta_description": "A curated library of modern Architectural tools and resources.",
   "advertise_url": "#",
   "submit_tool_url": "#",
-  "ad_banner": {
-    "enabled": false,
-    "image": "",
-    "link": ""
-  },
   "copyright_text": "Built by",
   "credit_name": "Ebenezer Raphael",
-  "credit_url": "[PASTE YOUR WEBSITE URL HERE]"
+  "credit_url": "https://ebenezerraph.framer.website/",
+  "ad_banner": {
+    "enabled": false
+  }
 }
