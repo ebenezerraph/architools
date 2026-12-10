@@ -114,12 +114,15 @@ const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x')
                   <div class="tool-card-preview">
                     <div class="tool-thumb">
                       {tool.data.thumbnail ? (
-                        <img
-                          src={tool.data.thumbnail}
-                          alt={`${tool.data.name} preview`}
-                          class="tool-thumb-img"
-                          loading="lazy"
-                        />
+                        <>
+                          <img
+                            src={tool.data.thumbnail}
+                            alt={`${tool.data.name} preview`}
+                            class="tool-thumb-img"
+                            loading="lazy"
+                          />
+                          <span class="tool-thumb-overlay" aria-hidden="true"></span>
+                        </>
                       ) : (
                         <span class="tool-thumb-placeholder" aria-hidden="true">
                           {firstLetter}
@@ -197,6 +200,15 @@ const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x')
     }
     if (emptyState) {
       emptyState.hidden = visibleCount > 0;
+    }
+    if (trigger) {
+      const isActive = selectedPrices.size > 0;
+      trigger.classList.toggle('is-active', isActive);
+      if (isActive) {
+        trigger.setAttribute('aria-label', `Filter, ${selectedPrices.size} applied`);
+      } else {
+        trigger.removeAttribute('aria-label');
+      }
     }
   }
 

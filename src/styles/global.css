@@ -108,6 +108,7 @@ img {
 .app-shell {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--color-black-900);
 }
 
@@ -116,6 +117,7 @@ img {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   width: var(--sidebar-width-open);
   flex-shrink: 0;
   background-color: var(--color-black-800);
@@ -503,6 +505,7 @@ img {
   flex: 1;
   min-width: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--color-black-900);
   padding: var(--space-16) var(--space-16) 0 var(--space-16);
   display: flex;
@@ -590,6 +593,7 @@ img {
 .gallery-section {
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: var(--space-16);
   width: 100%;
 }
@@ -660,6 +664,21 @@ img {
   .filter-trigger:hover {
     background-color: var(--color-black-700);
     color: var(--color-white);
+    transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter);
+  }
+}
+
+.filter-trigger.is-active,
+.filter-trigger.is-active[aria-expanded='true'] {
+  background-color: var(--color-white);
+  color: var(--color-black-900);
+  transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filter-trigger.is-active:hover {
+    background-color: var(--color-white);
+    color: var(--color-black-900);
     transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter);
   }
 }
@@ -790,6 +809,7 @@ img {
 }
 
 .tool-thumb {
+  position: relative;
   width: 100%;
   aspect-ratio: 253 / 160;
   border-radius: var(--radius-8);
@@ -798,6 +818,14 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.tool-thumb-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--color-black-900) 12.5%, transparent);
 }
 
 .tool-thumb-img {
@@ -906,8 +934,9 @@ img {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  flex: 1;
   gap: var(--space-8);
-  min-height: 560px;
+  min-height: 160px;
   width: 100%;
   text-align: center;
 }
@@ -993,6 +1022,7 @@ img {
     top: 0;
     left: 0;
     height: 100vh;
+    height: 100dvh;
     z-index: 40;
     touch-action: pan-y;
   }
@@ -1029,10 +1059,6 @@ img {
   .tool-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .empty-state {
-    min-height: 320px;
-  }
 }
 
 @media (max-width: 425px) {
@@ -1063,6 +1089,7 @@ img {
 
   .main-area {
     min-height: calc(100vh - 64px);
+    min-height: calc(100dvh - 64px);
   }
 
   .toolbar,
@@ -1079,19 +1106,22 @@ img {
   }
 
   .gallery-section {
-    flex-direction: row;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
     align-items: center;
     gap: var(--space-16);
   }
 
   .toolbar-title {
-    flex: 1;
+    grid-column: 1;
+    grid-row: 1;
     min-width: 0;
   }
 
   .filter-wrapper {
-    flex: none;
+    grid-column: 2;
+    grid-row: 1;
     position: sticky;
     top: 80px;
     z-index: 10;
@@ -1099,7 +1129,12 @@ img {
 
   .tool-grid,
   .empty-state {
-    flex-basis: 100%;
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .empty-state {
+    align-self: stretch;
   }
 
   .back-to-top-btn {
@@ -1107,8 +1142,8 @@ img {
     right: 16px;
     bottom: 16px;
     z-index: 40;
-    width: 32px;
-    height: 32px;
+    width: 48px;
+    height: 48px;
     border-radius: var(--radius-full);
     background-color: var(--color-black-800);
     color: var(--color-grey);
