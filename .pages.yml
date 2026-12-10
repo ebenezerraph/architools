@@ -9,6 +9,11 @@ media:
     input: public/icons
     output: /icons
     extensions: [svg]
+  - name: social
+    label: Social Preview
+    input: public/social
+    output: /social
+    extensions: [png, jpg, jpeg, webp]
   - name: banners
     label: Ad Banners
     input: public/banners
@@ -170,8 +175,16 @@ content:
         label: Meta Description
         type: text
         required: true
+      - name: social_preview
+        label: Social Preview Thumbnail
+        type: image
+        required: false
+        description: "Image shown when the site is shared on social media or in chats. Recommended size: 1200 x 630 px (PNG or JPG)."
+        options:
+          media: social
       - name: advertise_url
         label: Advertise with us URL
+        description: "Leave as # to show a \"Coming soon\" message when the button is clicked."
         type: string
         required: true
         default: "#"

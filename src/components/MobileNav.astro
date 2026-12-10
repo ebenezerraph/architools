@@ -21,6 +21,8 @@ const xSvg = getLucideIcon('x');
 const houseSvg = getLucideIcon('house');
 
 const advertiseUrl = settings.advertise_url || '#';
+// Until a real advertising page is set in the CMS, the button shows a "Coming soon" dialog
+const advertiseComingSoon = advertiseUrl.trim() === '' || advertiseUrl.trim() === '#';
 const submitToolUrl = settings.submit_tool_url || '#';
 ---
 
@@ -144,8 +146,9 @@ const submitToolUrl = settings.submit_tool_url || '#';
     <a
       href={advertiseUrl}
       class="header-btn header-btn-secondary"
-      target="_blank"
-      rel="noopener"
+      target={advertiseComingSoon ? undefined : '_blank'}
+      rel={advertiseComingSoon ? undefined : 'noopener'}
+      data-advertise-trigger={advertiseComingSoon ? '' : undefined}
     >
       Advertise with us
     </a>

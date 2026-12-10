@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Sidebar from '../components/Sidebar.astro';
 import MobileNav from '../components/MobileNav.astro';
 import Header from '../components/Header.astro';
+import ComingSoonModal from '../components/ComingSoonModal.astro';
 import settings from '../content/settings.json';
 import { getLucideIcon } from '../utils/icons';
 
@@ -18,6 +19,13 @@ const copyrightText = settings.copyright_text || 'Built by';
 const creditName = settings.credit_name || 'Ebenezer Raphael';
 const creditUrl = (settings.credit_url || '').trim();
 const chevronDownSvg = getLucideIcon('chevron-down');
+
+// Social preview (Open Graph / Twitter)
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const socialPreviewPath = (settings.social_preview || '').trim();
+const socialPreviewUrl = socialPreviewPath
+  ? new URL(socialPreviewPath, Astro.site ?? Astro.url).href
+  : '';
 ---
 
 <!doctype html>
@@ -27,6 +35,17 @@ const chevronDownSvg = getLucideIcon('chevron-down');
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={settings.meta_description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={settings.site_title} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={settings.meta_description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content={socialPreviewUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={settings.meta_description} />
+    {socialPreviewUrl && <meta property="og:image" content={socialPreviewUrl} />}
+    {socialPreviewUrl && <meta name="twitter:image" content={socialPreviewUrl} />}
     <link rel="icon" type="image/svg+xml" href="/logos/logomark.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -94,6 +113,8 @@ const chevronDownSvg = getLucideIcon('chevron-down');
         </span>
       </button>
     </div>
+
+    <ComingSoonModal />
 
     <script>
       const shell = document.getElementById('app-shell');

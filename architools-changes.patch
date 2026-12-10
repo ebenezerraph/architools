@@ -1,0 +1,401 @@
+diff --git a/.pages.yml b/.pages.yml
+index 7c5b27f..81f9f78 100644
+--- a/.pages.yml
++++ b/.pages.yml
+@@ -9,6 +9,11 @@ media:
+     input: public/icons
+     output: /icons
+     extensions: [svg]
++  - name: social
++    label: Social Preview
++    input: public/social
++    output: /social
++    extensions: [png, jpg, jpeg, webp]
+   - name: banners
+     label: Ad Banners
+     input: public/banners
+@@ -170,8 +175,16 @@ content:
+         label: Meta Description
+         type: text
+         required: true
++      - name: social_preview
++        label: Social Preview Thumbnail
++        type: image
++        required: false
++        description: "Image shown when the site is shared on social media or in chats. Recommended size: 1200 x 630 px (PNG or JPG)."
++        options:
++          media: social
+       - name: advertise_url
+         label: Advertise with us URL
++        description: "Leave as # to show a \"Coming soon\" message when the button is clicked."
+         type: string
+         required: true
+         default: "#"
+diff --git a/astro.config.mjs b/astro.config.mjs
+index 4daeb14..75382c5 100644
+--- a/astro.config.mjs
++++ b/astro.config.mjs
+@@ -1,6 +1,7 @@
+ import { defineConfig } from 'astro/config';
+ 
+ export default defineConfig({
++  site: 'https://architoools.pages.dev',
+   output: 'static',
+   build: {
+     format: 'directory',
+diff --git a/public/social/.gitkeep b/public/social/.gitkeep
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/components/ComingSoonModal.astro b/src/components/ComingSoonModal.astro
+new file mode 100644
+index 0000000..e4ead8c
+--- /dev/null
++++ b/src/components/ComingSoonModal.astro
+@@ -0,0 +1,76 @@
++---
++import { getLucideIcon, publicFileExists } from '../utils/icons';
++
++const xSvg = getLucideIcon('x');
++const hasLoader = publicFileExists('illustrations/loader.svg');
++const fallbackSvg = !hasLoader ? getLucideIcon('hourglass') : '';
++---
++
++<dialog
++  id="coming-soon-dialog"
++  class="coming-soon-dialog"
++  aria-label="Advertise with us"
++>
++  <button
++    id="coming-soon-close-btn"
++    type="button"
++    class="coming-soon-close"
++    aria-label="Close"
++  >
++    <Fragment set:html={xSvg} />
++  </button>
++
++  <div class="empty-state">
++    {
++      hasLoader ? (
++        <img
++          src="/illustrations/loader.svg"
++          alt=""
++          width="48"
++          height="48"
++          class="empty-state-img"
++        />
++      ) : (
++        <span class="empty-state-fallback" aria-hidden="true">
++          <Fragment set:html={fallbackSvg} />
++        </span>
++      )
++    }
++    <p class="empty-state-text">Coming soon</p>
++  </div>
++</dialog>
++
++<script>
++  const dialog = document.getElementById('coming-soon-dialog') as HTMLDialogElement | null;
++  const closeBtn = document.getElementById('coming-soon-close-btn');
++  const triggers = Array.from(
++    document.querySelectorAll<HTMLElement>('[data-advertise-trigger]')
++  );
++
++  if (dialog) {
++    triggers.forEach((trigger) => {
++      trigger.addEventListener('click', (e) => {
++        e.preventDefault();
++        if (!dialog.open) dialog.showModal();
++      });
++    });
++
++    closeBtn?.addEventListener('click', () => dialog.close());
++
++    // Click on the backdrop (outside the dialog box) closes it
++    dialog.addEventListener('click', (e) => {
++      const rect = dialog.getBoundingClientRect();
++      const outside =
++        e.clientX < rect.left ||
++        e.clientX > rect.right ||
++        e.clientY < rect.top ||
++        e.clientY > rect.bottom;
++      if (outside) dialog.close();
++    });
++
++    // Keep Escape from also closing the mobile menu behind the dialog
++    dialog.addEventListener('keydown', (e) => {
++      if (e.key === 'Escape') e.stopPropagation();
++    });
++  }
++</script>
+diff --git a/src/components/Header.astro b/src/components/Header.astro
+index 3e619a9..d070764 100644
+--- a/src/components/Header.astro
++++ b/src/components/Header.astro
+@@ -5,6 +5,8 @@ const showAd = Boolean(settings.ad_banner?.enabled && settings.ad_banner?.image)
+ const adImage = settings.ad_banner?.image || '';
+ const adLink = settings.ad_banner?.link || '';
+ const advertiseUrl = settings.advertise_url || '#';
++// Until a real advertising page is set in the CMS, the button shows a "Coming soon" dialog
++const advertiseComingSoon = advertiseUrl.trim() === '' || advertiseUrl.trim() === '#';
+ const submitToolUrl = settings.submit_tool_url || '#';
+ ---
+ 
+@@ -13,8 +15,9 @@ const submitToolUrl = settings.submit_tool_url || '#';
+     <a
+       href={advertiseUrl}
+       class="header-btn header-btn-secondary"
+-      target="_blank"
+-      rel="noopener"
++      target={advertiseComingSoon ? undefined : '_blank'}
++      rel={advertiseComingSoon ? undefined : 'noopener'}
++      data-advertise-trigger={advertiseComingSoon ? '' : undefined}
+     >
+       Advertise with us
+     </a>
+diff --git a/src/components/MobileNav.astro b/src/components/MobileNav.astro
+index cae9245..df7a750 100644
+--- a/src/components/MobileNav.astro
++++ b/src/components/MobileNav.astro
+@@ -21,6 +21,8 @@ const xSvg = getLucideIcon('x');
+ const houseSvg = getLucideIcon('house');
+ 
+ const advertiseUrl = settings.advertise_url || '#';
++// Until a real advertising page is set in the CMS, the button shows a "Coming soon" dialog
++const advertiseComingSoon = advertiseUrl.trim() === '' || advertiseUrl.trim() === '#';
+ const submitToolUrl = settings.submit_tool_url || '#';
+ ---
+ 
+@@ -144,8 +146,9 @@ const submitToolUrl = settings.submit_tool_url || '#';
+     <a
+       href={advertiseUrl}
+       class="header-btn header-btn-secondary"
+-      target="_blank"
+-      rel="noopener"
++      target={advertiseComingSoon ? undefined : '_blank'}
++      rel={advertiseComingSoon ? undefined : 'noopener'}
++      data-advertise-trigger={advertiseComingSoon ? '' : undefined}
+     >
+       Advertise with us
+     </a>
+diff --git a/src/content/settings.json b/src/content/settings.json
+index 7142f9f..fc5cc9a 100644
+--- a/src/content/settings.json
++++ b/src/content/settings.json
+@@ -1,6 +1,7 @@
+ {
+   "site_title": "Architools",
+   "meta_description": "A curated library of modern Architectural tools and resources.",
++  "social_preview": "",
+   "advertise_url": "#",
+   "submit_tool_url": "#",
+   "copyright_text": "Built by",
+diff --git a/src/layouts/Layout.astro b/src/layouts/Layout.astro
+index 7f32afe..5c10475 100644
+--- a/src/layouts/Layout.astro
++++ b/src/layouts/Layout.astro
+@@ -3,6 +3,7 @@ import '../styles/global.css';
+ import Sidebar from '../components/Sidebar.astro';
+ import MobileNav from '../components/MobileNav.astro';
+ import Header from '../components/Header.astro';
++import ComingSoonModal from '../components/ComingSoonModal.astro';
+ import settings from '../content/settings.json';
+ import { getLucideIcon } from '../utils/icons';
+ 
+@@ -18,6 +19,13 @@ const copyrightText = settings.copyright_text || 'Built by';
+ const creditName = settings.credit_name || 'Ebenezer Raphael';
+ const creditUrl = (settings.credit_url || '').trim();
+ const chevronDownSvg = getLucideIcon('chevron-down');
++
++// Social preview (Open Graph / Twitter)
++const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
++const socialPreviewPath = (settings.social_preview || '').trim();
++const socialPreviewUrl = socialPreviewPath
++  ? new URL(socialPreviewPath, Astro.site ?? Astro.url).href
++  : '';
+ ---
+ 
+ <!doctype html>
+@@ -27,6 +35,17 @@ const chevronDownSvg = getLucideIcon('chevron-down');
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <title>{title}</title>
+     <meta name="description" content={settings.meta_description} />
++    <link rel="canonical" href={canonicalUrl} />
++    <meta property="og:type" content="website" />
++    <meta property="og:site_name" content={settings.site_title} />
++    <meta property="og:title" content={title} />
++    <meta property="og:description" content={settings.meta_description} />
++    <meta property="og:url" content={canonicalUrl} />
++    <meta name="twitter:card" content={socialPreviewUrl ? 'summary_large_image' : 'summary'} />
++    <meta name="twitter:title" content={title} />
++    <meta name="twitter:description" content={settings.meta_description} />
++    {socialPreviewUrl && <meta property="og:image" content={socialPreviewUrl} />}
++    {socialPreviewUrl && <meta name="twitter:image" content={socialPreviewUrl} />}
+     <link rel="icon" type="image/svg+xml" href="/logos/logomark.svg" />
+     <link rel="preconnect" href="https://fonts.googleapis.com" />
+     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+@@ -95,6 +114,8 @@ const chevronDownSvg = getLucideIcon('chevron-down');
+       </button>
+     </div>
+ 
++    <ComingSoonModal />
++
+     <script>
+       const shell = document.getElementById('app-shell');
+       const sidebar = document.querySelector<HTMLElement>('.sidebar');
+diff --git a/src/styles/global.css b/src/styles/global.css
+index 1728114..2126252 100644
+--- a/src/styles/global.css
++++ b/src/styles/global.css
+@@ -17,6 +17,7 @@
+   --space-12: 12px;
+   --space-16: 16px;
+   --space-24: 24px;
++  --space-32: 32px;
+ 
+   /* Radius */
+   --radius-4: 4px;
+@@ -33,7 +34,6 @@
+   --sidebar-width-collapsed: 56px;
+ 
+   /* Shadows */
+-  --shadow-dropdown: 0 2px 8px 5px rgba(0, 0, 0, 0.25);
+   --shadow-toolbar: 0 2px 6px 1px rgba(0, 0, 0, 0.2);
+ 
+   /* Transitions
+@@ -455,8 +455,9 @@ img {
+   padding: var(--space-16) var(--space-12);
+   display: flex;
+   flex-direction: column;
+-  justify-content: space-between;
+-  gap: var(--space-24);
++  justify-content: flex-start;
++  gap: var(--space-16);
++  overflow-y: auto;
+   animation: fade-in var(--duration-fast) var(--ease-enter);
+ }
+ 
+@@ -469,7 +470,11 @@ img {
+   flex-direction: column;
+   gap: var(--space-24);
+   min-height: 0;
+-  flex: 1;
++  flex: 0 1 auto;
++}
++
++.mobile-menu-top .sidebar-nav {
++  flex: 0 1 auto;
+ }
+ 
+ .mobile-menu-actions {
+@@ -717,7 +722,7 @@ img {
+   padding: var(--space-16);
+   border-radius: var(--radius-8);
+   background-color: var(--color-black-800);
+-  box-shadow: var(--shadow-dropdown);
++  box-shadow: var(--shadow-toolbar);
+   display: flex;
+   flex-direction: column;
+   gap: var(--space-16);
+@@ -793,7 +798,7 @@ img {
+   display: grid;
+   grid-template-columns: repeat(4, minmax(0, 1fr));
+   column-gap: var(--space-16);
+-  row-gap: var(--space-24);
++  row-gap: var(--space-32);
+   width: 100%;
+ }
+ 
+@@ -986,6 +991,58 @@ img {
+   text-align: center;
+ }
+ 
++/* Coming Soon Dialog */
++.coming-soon-dialog {
++  position: fixed;
++  inset: 0;
++  margin: auto;
++  width: min(320px, calc(100vw - 32px));
++  padding: var(--space-24) var(--space-16);
++  border: none;
++  border-radius: var(--radius-12);
++  background-color: var(--color-black-800);
++  color: var(--color-white);
++  box-shadow: var(--shadow-toolbar);
++}
++
++.coming-soon-dialog[open] {
++  animation: fade-in var(--duration-fast) var(--ease-enter);
++}
++
++.coming-soon-dialog::backdrop {
++  background-color: rgba(0, 0, 0, 0.6);
++}
++
++.coming-soon-dialog .empty-state {
++  flex: none;
++  min-height: 0;
++}
++
++.coming-soon-dialog .empty-state-img {
++  width: 48px;
++  height: 48px;
++}
++
++.coming-soon-close {
++  position: absolute;
++  top: var(--space-12);
++  right: var(--space-12);
++  width: 16px;
++  height: 16px;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  color: var(--color-grey);
++  transition: color var(--duration-fast) var(--ease-exit);
++}
++
++@media (hover: hover) and (pointer: fine) {
++  .coming-soon-close:hover {
++    color: var(--color-white);
++    transition: color var(--duration-fast) var(--ease-enter);
++  }
++}
++
+ /* Page Footer */
+ .page-footer {
+   margin-top: auto;
+@@ -1065,6 +1122,15 @@ img {
+   .main-area {
+     margin-left: var(--sidebar-width-collapsed);
+   }
++
++  /* No hover on touch: always show the arrow version of the collapse icon */
++  .sidebar-collapse-btn .panel-icon-rest {
++    opacity: 0;
++  }
++
++  .sidebar-collapse-btn .panel-icon-hover {
++    opacity: 1;
++  }
+ }
+ 
+ @media (max-width: 599px) {
+@@ -1137,6 +1203,9 @@ img {
+     position: sticky;
+     top: 80px;
+     z-index: 10;
++    display: flex;
++    border-radius: var(--radius-full);
++    box-shadow: var(--shadow-toolbar);
+   }
+ 
+   .tool-grid,
+@@ -1159,6 +1228,7 @@ img {
+     border-radius: var(--radius-full);
+     background-color: var(--color-black-800);
+     color: var(--color-grey);
++    box-shadow: var(--shadow-toolbar);
+     display: flex;
+     align-items: center;
+     justify-content: center;
