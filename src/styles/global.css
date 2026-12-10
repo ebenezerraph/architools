@@ -318,6 +318,7 @@ img {
 }
 
 @media (hover: hover) and (pointer: fine) {
+
   .app-shell.is-collapsed .sidebar .brand-link:hover .brand-mark-svg,
   .app-shell.is-collapsed .sidebar .brand-link:hover .brand-mark-fallback {
     opacity: 0;
@@ -670,17 +671,9 @@ img {
 
 .filter-trigger.is-active,
 .filter-trigger.is-active[aria-expanded='true'] {
-  background-color: var(--color-white);
-  color: var(--color-black-900);
+  background-color: var(--color-black-700);
+  color: var(--color-white);
   transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .filter-trigger.is-active:hover {
-    background-color: var(--color-white);
-    color: var(--color-black-900);
-    transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter);
-  }
 }
 
 .filter-chevron {
@@ -1142,8 +1135,8 @@ img {
     right: 16px;
     bottom: 16px;
     z-index: 40;
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     border-radius: var(--radius-full);
     background-color: var(--color-black-800);
     color: var(--color-grey);
