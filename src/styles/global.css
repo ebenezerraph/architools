@@ -1154,8 +1154,8 @@ img {
     right: 16px;
     bottom: 16px;
     z-index: 40;
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
     border-radius: var(--radius-full);
     background-color: var(--color-black-800);
     color: var(--color-grey);
