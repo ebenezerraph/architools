@@ -649,31 +649,50 @@ img {
   border-radius: var(--radius-full);
   background-color: var(--color-black-800);
   color: var(--color-grey);
+  box-shadow: inset 0 0 0 var(--stroke-width) var(--color-black-800);
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
-  transition: background-color var(--duration-base) var(--ease-exit), color var(--duration-base) var(--ease-exit);
+  transition: background-color var(--duration-base) var(--ease-exit), color var(--duration-base) var(--ease-exit), box-shadow var(--duration-base) var(--ease-exit);
 }
 
 .filter-trigger[aria-expanded='true'] {
   background-color: var(--color-black-700);
   color: var(--color-white);
-  transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter);
+  box-shadow: inset 0 0 0 var(--stroke-width) var(--color-black-700);
+  transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .filter-trigger:hover {
     background-color: var(--color-black-700);
     color: var(--color-white);
-    transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter);
+    box-shadow: inset 0 0 0 var(--stroke-width) var(--color-black-700);
+    transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
   }
 }
 
-.filter-trigger.is-active,
+.filter-trigger.is-active {
+  background-color: var(--color-black-800);
+  color: var(--color-grey);
+  box-shadow: inset 0 0 0 var(--stroke-width) var(--color-grey);
+  transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
+}
+
 .filter-trigger.is-active[aria-expanded='true'] {
   background-color: var(--color-black-700);
   color: var(--color-white);
-  transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter);
+  box-shadow: inset 0 0 0 var(--stroke-width) var(--color-white);
+  transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filter-trigger.is-active:hover {
+    background-color: var(--color-black-700);
+    color: var(--color-white);
+    box-shadow: inset 0 0 0 var(--stroke-width) var(--color-white);
+    transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
+  }
 }
 
 .filter-chevron {
