@@ -123,7 +123,7 @@ const submitToolUrl = settings.submit_tool_url || '#';
       {
         categories.map((cat) => {
           const catSlug = slugify(cat.id);
-          const isSelected = activeSlug !== null && slugify(activeSlug) === catSlug;
+          const isSelected = typeof activeSlug === 'string' && slugify(activeSlug) === catSlug;
           const iconSvg = getCategoryIcon(cat.data.icon, cat.data.customIcon);
           return (
             <a
