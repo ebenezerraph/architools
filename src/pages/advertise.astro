@@ -1,0 +1,34 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getLucideIcon, publicFileExists } from '../utils/icons';
+
+const hasLoader = publicFileExists('illustrations/loader.svg');
+const fallbackSvg = !hasLoader ? getLucideIcon('hourglass') : '';
+---
+
+<!-- No activeSlug: nothing is selected in the sidebar -->
+<Layout pageTitle="Advertise with us">
+  <section class="standalone-section" aria-label="Advertise with us">
+    <h1 class="sr-only">Advertise with us</h1>
+    <div class="empty-state">
+      {
+        hasLoader ? (
+          <img
+            src="/illustrations/loader.svg"
+            alt=""
+            width="48"
+            height="48"
+            class="empty-state-img empty-state-img--loader"
+          />
+        ) : (
+          <span class="empty-state-fallback" aria-hidden="true">
+            <Fragment set:html={fallbackSvg} />
+          </span>
+        )
+      }
+      <p class="empty-state-text">
+        Advertising is coming soon. Keep exploring the tools in the meantime.
+      </p>
+    </div>
+  </section>
+</Layout>

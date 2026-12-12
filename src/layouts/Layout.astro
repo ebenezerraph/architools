@@ -3,7 +3,6 @@ import '../styles/global.css';
 import Sidebar from '../components/Sidebar.astro';
 import MobileNav from '../components/MobileNav.astro';
 import Header from '../components/Header.astro';
-import ComingSoonModal from '../components/ComingSoonModal.astro';
 import settings from '../content/settings.json';
 import { getLucideIcon } from '../utils/icons';
 
@@ -46,7 +45,7 @@ const socialPreviewUrl = socialPreviewPath
     <meta name="twitter:description" content={settings.meta_description} />
     {socialPreviewUrl && <meta property="og:image" content={socialPreviewUrl} />}
     {socialPreviewUrl && <meta name="twitter:image" content={socialPreviewUrl} />}
-    <link rel="icon" type="image/svg+xml" href="/logos/logomark.svg" />
+    <link rel="icon" type="image/svg+xml" href="/logos/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -113,8 +112,6 @@ const socialPreviewUrl = socialPreviewPath
         </span>
       </button>
     </div>
-
-    <ComingSoonModal />
 
     <script>
       const shell = document.getElementById('app-shell');

@@ -184,7 +184,7 @@ content:
           media: social
       - name: advertise_url
         label: Advertise with us URL
-        description: "Leave as # to show a \"Coming soon\" message when the button is clicked."
+        description: "Leave as # to send visitors to the on-site \"Coming soon\" page."
         type: string
         required: true
         default: "#"

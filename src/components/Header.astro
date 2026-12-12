@@ -4,9 +4,10 @@ import settings from '../content/settings.json';
 const showAd = Boolean(settings.ad_banner?.enabled && settings.ad_banner?.image);
 const adImage = settings.ad_banner?.image || '';
 const adLink = settings.ad_banner?.link || '';
-const advertiseUrl = settings.advertise_url || '#';
-// Until a real advertising page is set in the CMS, the button shows a "Coming soon" dialog
-const advertiseComingSoon = advertiseUrl.trim() === '' || advertiseUrl.trim() === '#';
+const rawAdvertiseUrl = (settings.advertise_url || '').trim();
+// Until a real advertising link is set in the CMS, the button shows an on-page "Coming soon" state
+const advertiseComingSoon = rawAdvertiseUrl === '' || rawAdvertiseUrl === '#';
+const advertiseUrl = advertiseComingSoon ? '#' : rawAdvertiseUrl;
 const submitToolUrl = settings.submit_tool_url || '#';
 ---
 

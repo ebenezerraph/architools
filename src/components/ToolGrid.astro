@@ -16,6 +16,8 @@ const arrowUpRightSvg = getLucideIcon('arrow-up-right');
 const hasNoToolsIllustration = publicFileExists('illustrations/no-tools.svg');
 const hasNoResultsIllustration = publicFileExists('illustrations/no-results.svg');
 const hammerFallbackSvg = !hasNoToolsIllustration ? getLucideIcon('hammer') : '';
+const hasLoaderIllustration = publicFileExists('illustrations/loader.svg');
+const loaderFallbackSvg = !hasLoaderIllustration ? getLucideIcon('hourglass') : '';
 const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x') : '';
 ---
 
@@ -79,7 +81,7 @@ const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x')
 
   {
     tools.length === 0 ? (
-      <div class="empty-state">
+      <div id="no-tools-state" class="empty-state">
         {
           hasNoToolsIllustration ? (
             <img
@@ -169,6 +171,25 @@ const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x')
       </>
     )
   }
+
+  <div id="advertise-state" class="empty-state" role="status" hidden>
+    {
+      hasLoaderIllustration ? (
+        <img
+          src="/illustrations/loader.svg"
+          alt=""
+          width="48"
+          height="48"
+          class="empty-state-img empty-state-img--loader"
+        />
+      ) : (
+        <span class="empty-state-fallback" aria-hidden="true">
+          <Fragment set:html={loaderFallbackSvg} />
+        </span>
+      )
+    }
+    <p class="empty-state-text">Coming soon.</p>
+  </div>
 </section>
 
 <script>
@@ -178,6 +199,11 @@ const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x')
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.tool-card'));
   const toolGrid = document.getElementById('tool-grid');
   const emptyState = document.getElementById('empty-state');
+  const noToolsState = document.getElementById('no-tools-state');
+  const advertiseState = document.getElementById('advertise-state');
+  const advertiseTriggers = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-advertise-trigger]')
+  );
 
   const selectedPrices = new Set<string>();
 
@@ -187,7 +213,30 @@ const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x')
     dropdown.hidden = !open;
   }
 
+  // "Advertise with us" swaps the gallery for a "Coming soon" state, keeping the
+  // sidebar selection and toolbar title as they are.
+  function showAdvertiseState() {
+    if (!advertiseState) return;
+    if (toolGrid) toolGrid.hidden = true;
+    if (emptyState) emptyState.hidden = true;
+    if (noToolsState) noToolsState.hidden = true;
+    advertiseState.hidden = false;
+    setDropdownOpen(false);
+  }
+
+  advertiseTriggers.forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      showAdvertiseState();
+    });
+  });
+
   function applyFilter() {
+    // Using the filter brings the gallery back
+    if (advertiseState && !advertiseState.hidden) {
+      advertiseState.hidden = true;
+      if (noToolsState) noToolsState.hidden = false;
+    }
     let visibleCount = 0;
     cards.forEach((card) => {
       const price = card.dataset.price || '';

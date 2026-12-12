@@ -20,9 +20,10 @@ const panelLeftCloseSvg = getLucideIcon('panel-left-close');
 const xSvg = getLucideIcon('x');
 const houseSvg = getLucideIcon('house');
 
-const advertiseUrl = settings.advertise_url || '#';
-// Until a real advertising page is set in the CMS, the button shows a "Coming soon" dialog
-const advertiseComingSoon = advertiseUrl.trim() === '' || advertiseUrl.trim() === '#';
+const rawAdvertiseUrl = (settings.advertise_url || '').trim();
+// Until a real advertising link is set in the CMS, the button shows an on-page "Coming soon" state
+const advertiseComingSoon = rawAdvertiseUrl === '' || rawAdvertiseUrl === '#';
+const advertiseUrl = advertiseComingSoon ? '#' : rawAdvertiseUrl;
 const submitToolUrl = settings.submit_tool_url || '#';
 ---
 
@@ -149,6 +150,7 @@ const submitToolUrl = settings.submit_tool_url || '#';
       target={advertiseComingSoon ? undefined : '_blank'}
       rel={advertiseComingSoon ? undefined : 'noopener'}
       data-advertise-trigger={advertiseComingSoon ? '' : undefined}
+      data-mobile-nav-link={advertiseComingSoon ? '' : undefined}
     >
       Advertise with us
     </a>
