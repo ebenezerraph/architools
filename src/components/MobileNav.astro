@@ -11,7 +11,9 @@ interface Props {
 const { activeSlug } = Astro.props;
 
 const rawCategories = await getCollection('categories');
-const categories = rawCategories.sort((a, b) => a.data.order - b.data.order);
+const categories = rawCategories.sort((a, b) =>
+  a.data.name.localeCompare(b.data.name, 'en', { sensitivity: 'base', numeric: true }),
+);
 
 const logomarkSvg = getPublicSvg('logos/logomark.svg', 'brand-mark-svg');
 const wordmarkSvg = getPublicSvg('logos/wordmark.svg', 'brand-wordmark-svg');

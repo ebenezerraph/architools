@@ -91,11 +91,11 @@ content:
     extension: json
     filename: "{fields.name}.json"
     view:
-      fields: [name, order, icon]
+      fields: [name, icon]
       primary: name
-      sort: [order, name]
+      sort: [name]
       default:
-        sort: order
+        sort: name
         order: asc
     fields:
       - name: name
@@ -156,11 +156,6 @@ content:
         description: "Optional SVG upload. Overrides the Lucide icon above. Upload simple line icons only. Icons are styled automatically with a 1.5px stroke, no fill, and the current text color."
         options:
           media: icons
-      - name: order
-        label: Sidebar Order
-        type: number
-        required: true
-        default: 10
 
   - name: settings
     label: Site Settings

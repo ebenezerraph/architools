@@ -21,7 +21,6 @@ const categories = defineCollection({
     name: z.string(),
     icon: z.string().default('shapes'),
     customIcon: z.string().optional().nullable(),
-    order: z.coerce.number().default(0),
   }),
 });
 
