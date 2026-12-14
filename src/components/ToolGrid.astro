@@ -18,7 +18,9 @@ const arrowUpRightSvg = getLucideIcon('arrow-up-right');
 
 const hasNoToolsIllustration = publicFileExists('illustrations/no-tools.svg');
 const hasNoResultsIllustration = publicFileExists('illustrations/no-results.svg');
+const hasLoaderIllustration = publicFileExists('illustrations/loader.svg');
 const hammerFallbackSvg = !hasNoToolsIllustration ? getLucideIcon('hammer') : '';
+const loaderFallbackSvg = !hasLoaderIllustration ? getLucideIcon('hourglass') : '';
 const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x') : '';
 
 const initialMatchesCount = initialCategory
@@ -180,6 +182,25 @@ const initialMatchesCount = initialCategory
     }
     <p class="empty-state-text">No tools match the selected filters.</p>
   </div>
+
+  <div id="advertise-state" class="empty-state" role="status" hidden>
+    {
+      hasLoaderIllustration ? (
+        <img
+          src="/illustrations/loader.svg"
+          alt=""
+          width="48"
+          height="48"
+          class="empty-state-img empty-state-img--loader"
+        />
+      ) : (
+        <span class="empty-state-fallback" aria-hidden="true">
+          <Fragment set:html={loaderFallbackSvg} />
+        </span>
+      )
+    }
+    <p class="empty-state-text">Coming soon.</p>
+  </div>
 </section>
 
 <script>
@@ -192,6 +213,10 @@ const initialMatchesCount = initialCategory
   const toolGrid = document.getElementById('tool-grid');
   const emptyStateNoTools = document.getElementById('empty-state-no-tools');
   const emptyStateNoResults = document.getElementById('empty-state-no-results');
+  const advertiseState = document.getElementById('advertise-state');
+  const advertiseTriggers = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-advertise-trigger]')
+  );
   const categoryLinks = Array.from(
     document.querySelectorAll<HTMLAnchorElement>('[data-category-link]')
   );
@@ -219,6 +244,24 @@ const initialMatchesCount = initialCategory
     dropdown.hidden = !open;
   }
 
+  // "Advertise with us" swaps the gallery for a "Coming soon" state, keeping the
+  // sidebar selection and toolbar title as they are.
+  function showAdvertiseState() {
+    if (!advertiseState) return;
+    if (toolGrid) toolGrid.hidden = true;
+    if (emptyStateNoTools) emptyStateNoTools.hidden = true;
+    if (emptyStateNoResults) emptyStateNoResults.hidden = true;
+    advertiseState.hidden = false;
+    setDropdownOpen(false);
+  }
+
+  advertiseTriggers.forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      showAdvertiseState();
+    });
+  });
+
   function updateCategoryUi(slug: string) {
     let matchedName = 'All categories';
 
@@ -242,6 +285,9 @@ const initialMatchesCount = initialCategory
   }
 
   function applyFilters() {
+    if (advertiseState) {
+      advertiseState.hidden = true;
+    }
     let categoryMatches = 0;
     let visibleCount = 0;
 
@@ -308,8 +354,9 @@ const initialMatchesCount = initialCategory
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
       const slug = link.dataset.categoryLink || '';
-      if (slug !== activeCategory) {
-        selectCategory(slug, true);
+      const isShowingAdvertise = Boolean(advertiseState && !advertiseState.hidden);
+      if (slug !== activeCategory || isShowingAdvertise) {
+        selectCategory(slug, slug !== activeCategory);
       }
     });
   });
