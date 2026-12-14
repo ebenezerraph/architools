@@ -7,6 +7,6 @@ description: >-
 categories:
   - 3d-modelling
 price: Free
-thumbnail: /thumbnails/Hew/hew-ui.png
+thumbnail: /thumbnails/Hew/hew.png
 added: 2026-11-06
 ---
