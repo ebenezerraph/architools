@@ -9,4 +9,5 @@ categories:
   - 3d-modelling.json
 price: Free
 added: 2026-12-14
+thumbnail: /thumbnails/drafted-ai.webp
 ---
