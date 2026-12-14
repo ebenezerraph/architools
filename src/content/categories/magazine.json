@@ -1,5 +1,6 @@
 {
   "name": "Magazine",
   "icon": "shapes",
+  "customIcon": "/icons/scroll-text.svg",
   "order": 10
 }
