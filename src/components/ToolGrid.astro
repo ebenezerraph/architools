@@ -357,6 +357,9 @@ const initialMatchesCount = initialCategory
       const isShowingAdvertise = Boolean(advertiseState && !advertiseState.hidden);
       if (slug !== activeCategory || isShowingAdvertise) {
         selectCategory(slug, slug !== activeCategory);
+        // Categories swap in place, so reset the scroll as a page load would.
+        // Back/forward skip this and keep the browser's scroll restoration.
+        window.scrollTo(0, 0);
       }
     });
   });
