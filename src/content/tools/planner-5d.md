@@ -9,4 +9,5 @@ categories:
   - 3d-modelling.json
 price: Freemium
 added: 2026-12-14
+thumbnail: /thumbnails/planner-5d.webp
 ---
