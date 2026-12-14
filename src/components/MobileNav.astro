@@ -115,6 +115,8 @@ const submitToolUrl = settings.submit_tool_url || '#';
         class:list={['nav-item', { 'is-selected': activeSlug === null }]}
         aria-current={activeSlug === null ? 'page' : undefined}
         data-mobile-nav-link
+        data-category-link=""
+        data-category-name="All categories"
       >
         <span class="nav-icon" aria-hidden="true">
           <Fragment set:html={houseSvg} />
@@ -133,6 +135,8 @@ const submitToolUrl = settings.submit_tool_url || '#';
               class:list={['nav-item', { 'is-selected': isSelected }]}
               aria-current={isSelected ? 'page' : undefined}
               data-mobile-nav-link
+              data-category-link={catSlug}
+              data-category-name={cat.data.name}
             >
               <span class="nav-icon" aria-hidden="true">
                 <Fragment set:html={iconSvg} />

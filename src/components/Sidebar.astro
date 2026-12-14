@@ -76,6 +76,8 @@ const houseSvg = getLucideIcon('house');
         class:list={['nav-item', { 'is-selected': activeSlug === null }]}
         aria-label="All categories"
         aria-current={activeSlug === null ? 'page' : undefined}
+        data-category-link=""
+        data-category-name="All categories"
       >
         <span class="nav-icon" aria-hidden="true">
           <Fragment set:html={houseSvg} />
@@ -94,6 +96,8 @@ const houseSvg = getLucideIcon('house');
               class:list={['nav-item', { 'is-selected': isSelected }]}
               aria-label={cat.data.name}
               aria-current={isSelected ? 'page' : undefined}
+              data-category-link={catSlug}
+              data-category-name={cat.data.name}
             >
               <span class="nav-icon" aria-hidden="true">
                 <Fragment set:html={iconSvg} />

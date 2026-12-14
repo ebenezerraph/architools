@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import ToolGrid from '../../components/ToolGrid.astro';
 import { slugify } from '../../utils/slug';
+import { sortTools } from '../../utils/tools';
 
 export async function getStaticPaths() {
   const categories = await getCollection('categories');
@@ -14,12 +15,9 @@ export async function getStaticPaths() {
 
 const { category } = Astro.props;
 const categorySlug = slugify(category.id);
-const allTools = await getCollection('tools');
-const tools = allTools
-  .filter((tool) => tool.data.categories.map(slugify).includes(categorySlug))
-  .sort((a, b) => b.data.added.getTime() - a.data.added.getTime());
+const tools = sortTools(await getCollection('tools'));
 ---
 
 <Layout activeSlug={categorySlug} pageTitle={category.data.name}>
-  <ToolGrid title={category.data.name} tools={tools} />
+  <ToolGrid title={category.data.name} tools={tools} initialCategory={categorySlug} />
 </Layout>
