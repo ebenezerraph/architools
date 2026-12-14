@@ -1,0 +1,75 @@
+name: Generate tool thumbnails
+
+# Runs whenever a tool file changes (for example, when you save a tool in the CMS).
+# Tools that already have a thumbnail are left alone.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/content/tools/**"
+  workflow_dispatch:
+    inputs:
+      try_url:
+        description: "Optional: paste a website address to preview its screenshot. Nothing is saved or committed."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tool-thumbnails
+  cancel-in-progress: false
+
+jobs:
+  thumbnails:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the site's dependencies
+        run: npm ci
+
+      # Installed only for this job and deliberately NOT added to package.json,
+      # so your normal website build stays fast and unchanged.
+      - name: Install the screenshot tools
+        run: |
+          npm install --no-save playwright@1 sharp
+          npx playwright install --with-deps chromium
+
+      - name: Generate thumbnails
+        env:
+          TRY_URL: ${{ github.event.inputs.try_url }}
+        run: node scripts/generate-thumbnails.mjs
+
+      - name: Keep the preview (try-a-URL runs only)
+        if: ${{ github.event.inputs.try_url }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: thumbnail-preview
+          path: thumbnail-preview/
+          if-no-files-found: ignore
+
+      - name: Commit the new thumbnails
+        if: ${{ !github.event.inputs.try_url }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/thumbnails src/content/tools
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore: add auto-generated tool thumbnails"
+          git pull --rebase origin main
+          git push origin HEAD:main

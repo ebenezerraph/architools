@@ -75,6 +75,7 @@ content:
         label: Thumbnail
         type: image
         required: false
+        description: "Leave empty to generate one automatically from the tool's website (ready about 2 minutes after you save)."
         options:
           media: thumbnails
       - name: added
