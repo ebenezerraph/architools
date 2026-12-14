@@ -1,0 +1,425 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { PRICE_OPTIONS } from '../config/pricing';
+import settings from '../content/settings.json';
+import { getLucideIcon, publicFileExists } from '../utils/icons';
+import { slugify } from '../utils/slug';
+
+interface Props {
+  title: string;
+  tools: CollectionEntry<'tools'>[];
+  initialCategory?: string | null;
+}
+
+const { title, tools, initialCategory = null } = Astro.props;
+
+const chevronDownSvg = getLucideIcon('chevron-down');
+const arrowUpRightSvg = getLucideIcon('arrow-up-right');
+
+const hasNoToolsIllustration = publicFileExists('illustrations/no-tools.svg');
+const hasNoResultsIllustration = publicFileExists('illustrations/no-results.svg');
+const hasLoaderIllustration = publicFileExists('illustrations/loader.svg');
+const hammerFallbackSvg = !hasNoToolsIllustration ? getLucideIcon('hammer') : '';
+const loaderFallbackSvg = !hasLoaderIllustration ? getLucideIcon('hourglass') : '';
+const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x') : '';
+
+const initialMatchesCount = initialCategory
+  ? tools.filter((t) => t.data.categories.map(slugify).includes(initialCategory)).length
+  : tools.length;
+---
+
+<section
+  id="gallery-section"
+  class="gallery-section"
+  aria-labelledby="toolbar-heading"
+  data-site-title={settings.site_title}
+  data-initial-category={initialCategory || ''}
+>
+  <div id="toolbar-sentinel" class="toolbar-sentinel" aria-hidden="true"></div>
+  <div id="toolbar" class="toolbar">
+    <h1 id="toolbar-heading" class="toolbar-title">{title}</h1>
+
+    <div class="filter-wrapper">
+      <button
+        id="filter-trigger"
+        type="button"
+        class="filter-trigger"
+        aria-expanded="false"
+        aria-controls="filter-dropdown"
+      >
+        <span>Filter</span>
+        <span class="filter-chevron" aria-hidden="true">
+          <Fragment set:html={chevronDownSvg} />
+        </span>
+      </button>
+
+      <div
+        id="filter-dropdown"
+        class="filter-dropdown"
+        role="region"
+        aria-label="Filter tools"
+        hidden
+      >
+        <p class="filter-heading">Pricing</p>
+        <div class="filter-pills">
+          {
+            PRICE_OPTIONS.map((price) => (
+              <button
+                type="button"
+                class="filter-pill"
+                data-price-filter={price}
+                aria-pressed="false"
+              >
+                <span>{price}</span>
+                <svg
+                  class="filter-pill-x"
+                  width="8"
+                  height="8"
+                  viewBox="0 0 8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M0 0 L8 8 M8 0 L0 8" />
+                </svg>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tool-grid" class="tool-grid" hidden={initialMatchesCount === 0}>
+    {
+      tools.map((tool) => {
+        const firstLetter = tool.data.name.trim().charAt(0).toUpperCase() || '?';
+        const toolCategories = tool.data.categories.map(slugify);
+        const isInitialVisible = !initialCategory || toolCategories.includes(initialCategory);
+        return (
+          <a
+            href={tool.data.url}
+            target="_blank"
+            rel="noopener"
+            class="tool-card"
+            data-price={tool.data.price}
+            data-categories={toolCategories.join(',')}
+            hidden={!isInitialVisible}
+          >
+            <div class="tool-card-preview">
+              <div class="tool-thumb">
+                {tool.data.thumbnail ? (
+                  <>
+                    <img
+                      src={tool.data.thumbnail}
+                      alt={`${tool.data.name} preview`}
+                      class="tool-thumb-img"
+                      loading="lazy"
+                    />
+                    <span class="tool-thumb-overlay" aria-hidden="true"></span>
+                  </>
+                ) : (
+                  <span class="tool-thumb-placeholder" aria-hidden="true">
+                    {firstLetter}
+                  </span>
+                )}
+              </div>
+
+              <div class="tool-name-row">
+                <span class="tool-name">{tool.data.name}</span>
+                <span class="tool-arrow" aria-hidden="true">
+                  <Fragment set:html={arrowUpRightSvg} />
+                </span>
+              </div>
+            </div>
+
+            <div class="tool-meta">
+              <p class="tool-description">{tool.data.description}</p>
+              <span class="tool-price-tag">{tool.data.price}</span>
+            </div>
+          </a>
+        );
+      })
+    }
+  </div>
+
+  <div id="empty-state-no-tools" class="empty-state" hidden={initialMatchesCount > 0}>
+    {
+      hasNoToolsIllustration ? (
+        <img
+          src="/illustrations/no-tools.svg"
+          alt=""
+          width="64"
+          height="64"
+          class="empty-state-img"
+        />
+      ) : (
+        <span class="empty-state-fallback" aria-hidden="true">
+          <Fragment set:html={hammerFallbackSvg} />
+        </span>
+      )
+    }
+    <p class="empty-state-text">No tools in this category yet.</p>
+  </div>
+
+  <div id="empty-state-no-results" class="empty-state" hidden>
+    {
+      hasNoResultsIllustration ? (
+        <img
+          src="/illustrations/no-results.svg"
+          alt=""
+          width="64"
+          height="64"
+          class="empty-state-img"
+        />
+      ) : (
+        <span class="empty-state-fallback" aria-hidden="true">
+          <Fragment set:html={funnelXFallbackSvg} />
+        </span>
+      )
+    }
+    <p class="empty-state-text">No tools match the selected filters.</p>
+  </div>
+
+  <div id="advertise-state" class="empty-state" role="status" hidden>
+    {
+      hasLoaderIllustration ? (
+        <img
+          src="/illustrations/loader.svg"
+          alt=""
+          width="48"
+          height="48"
+          class="empty-state-img empty-state-img--loader"
+        />
+      ) : (
+        <span class="empty-state-fallback" aria-hidden="true">
+          <Fragment set:html={loaderFallbackSvg} />
+        </span>
+      )
+    }
+    <p class="empty-state-text">Coming soon.</p>
+  </div>
+</section>
+
+<script>
+  const gallerySection = document.getElementById('gallery-section');
+  const toolbarHeading = document.getElementById('toolbar-heading');
+  const trigger = document.getElementById('filter-trigger');
+  const dropdown = document.getElementById('filter-dropdown');
+  const pills = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-price-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.tool-card'));
+  const toolGrid = document.getElementById('tool-grid');
+  const emptyStateNoTools = document.getElementById('empty-state-no-tools');
+  const emptyStateNoResults = document.getElementById('empty-state-no-results');
+  const advertiseState = document.getElementById('advertise-state');
+  const advertiseTriggers = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-advertise-trigger]')
+  );
+  const categoryLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-category-link]')
+  );
+
+  const siteTitle = gallerySection?.dataset.siteTitle || 'Architools';
+  const initialCategory = gallerySection?.dataset.initialCategory || '';
+  const selectedPrices = new Set<string>();
+  let activeCategory = initialCategory;
+
+  function getCategoryFromUrl(): string {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('category')) {
+      return (params.get('category') || '').trim().toLowerCase();
+    }
+    const match = window.location.pathname.match(/^\/category\/([^/]+)\/?$/);
+    if (match) {
+      return decodeURIComponent(match[1]).toLowerCase();
+    }
+    return '';
+  }
+
+  function setDropdownOpen(open: boolean) {
+    if (!trigger || !dropdown) return;
+    trigger.setAttribute('aria-expanded', String(open));
+    dropdown.hidden = !open;
+  }
+
+  // "Advertise with us" swaps the gallery for a "Coming soon" state, keeping the
+  // sidebar selection and toolbar title as they are.
+  function showAdvertiseState() {
+    if (!advertiseState) return;
+    if (toolGrid) toolGrid.hidden = true;
+    if (emptyStateNoTools) emptyStateNoTools.hidden = true;
+    if (emptyStateNoResults) emptyStateNoResults.hidden = true;
+    advertiseState.hidden = false;
+    setDropdownOpen(false);
+  }
+
+  advertiseTriggers.forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      showAdvertiseState();
+    });
+  });
+
+  function updateCategoryUi(slug: string) {
+    let matchedName = 'All categories';
+
+    categoryLinks.forEach((link) => {
+      const linkSlug = link.dataset.categoryLink || '';
+      const isSelected = linkSlug === slug;
+      link.classList.toggle('is-selected', isSelected);
+      if (isSelected) {
+        link.setAttribute('aria-current', 'page');
+        matchedName = link.dataset.categoryName || matchedName;
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+
+    if (toolbarHeading) {
+      toolbarHeading.textContent = matchedName;
+    }
+
+    document.title = slug ? `${matchedName} | ${siteTitle}` : siteTitle;
+  }
+
+  function applyFilters() {
+    if (advertiseState) {
+      advertiseState.hidden = true;
+    }
+    let categoryMatches = 0;
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+      const cardCategories = (card.dataset.categories || '').split(',').filter(Boolean);
+      const matchesCategory = !activeCategory || cardCategories.includes(activeCategory);
+      if (matchesCategory) categoryMatches += 1;
+
+      const price = card.dataset.price || '';
+      const matchesPrice = selectedPrices.size === 0 || selectedPrices.has(price);
+      const visible = matchesCategory && matchesPrice;
+      card.hidden = !visible;
+      if (visible) visibleCount += 1;
+    });
+
+    if (toolGrid) {
+      toolGrid.hidden = visibleCount === 0;
+    }
+    if (emptyStateNoTools) {
+      emptyStateNoTools.hidden = categoryMatches > 0;
+    }
+    if (emptyStateNoResults) {
+      emptyStateNoResults.hidden = categoryMatches === 0 || visibleCount > 0;
+    }
+
+    if (trigger) {
+      const isActive = selectedPrices.size > 0;
+      trigger.classList.toggle('is-active', isActive);
+      if (isActive) {
+        trigger.setAttribute('aria-label', `Filter, ${selectedPrices.size} applied`);
+      } else {
+        trigger.removeAttribute('aria-label');
+      }
+    }
+  }
+
+  function selectCategory(slug: string, pushHistory = true) {
+    activeCategory = slug;
+    updateCategoryUi(slug);
+    applyFilters();
+
+    if (pushHistory) {
+      const url = new URL(window.location.href);
+      url.pathname = '/';
+      if (slug) {
+        url.searchParams.set('category', slug);
+      } else {
+        url.searchParams.delete('category');
+      }
+      window.history.pushState({ category: slug }, '', url.toString());
+    }
+  }
+
+  // Restore category from URL on initial load (handles ?category=...)
+  const urlCategory = getCategoryFromUrl();
+  if (urlCategory !== activeCategory) {
+    activeCategory = urlCategory;
+    updateCategoryUi(activeCategory);
+    applyFilters();
+  }
+
+  categoryLinks.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      const slug = link.dataset.categoryLink || '';
+      const isShowingAdvertise = Boolean(advertiseState && !advertiseState.hidden);
+      if (slug !== activeCategory || isShowingAdvertise) {
+        selectCategory(slug, slug !== activeCategory);
+        // Categories swap in place, so reset the scroll as a page load would.
+        // Back/forward skip this and keep the browser's scroll restoration.
+        window.scrollTo(0, 0);
+      }
+    });
+  });
+
+  window.addEventListener('popstate', () => {
+    const nextCategory = getCategoryFromUrl();
+    if (nextCategory !== activeCategory) {
+      selectCategory(nextCategory, false);
+    }
+  });
+
+  if (trigger && dropdown) {
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      setDropdownOpen(!isOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as Node;
+      if (!dropdown.hidden && !dropdown.contains(target) && !trigger.contains(target)) {
+        setDropdownOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !dropdown.hidden) {
+        setDropdownOpen(false);
+        trigger.focus();
+      }
+    });
+  }
+
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const price = pill.dataset.priceFilter;
+      if (!price) return;
+      if (selectedPrices.has(price)) {
+        selectedPrices.delete(price);
+        pill.setAttribute('aria-pressed', 'false');
+      } else {
+        selectedPrices.add(price);
+        pill.setAttribute('aria-pressed', 'true');
+      }
+      applyFilters();
+    });
+  });
+
+  const toolbar = document.getElementById('toolbar');
+  const sentinel = document.getElementById('toolbar-sentinel');
+  if (toolbar && sentinel && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const stuck = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        toolbar.classList.toggle('is-stuck', stuck);
+      },
+      { threshold: 0 }
+    );
+    observer.observe(sentinel);
+  }
+</script>
