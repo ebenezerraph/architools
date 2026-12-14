@@ -8,4 +8,5 @@ categories:
   - site-analysis.json
 price: Paid
 added: 2026-12-14
+thumbnail: /thumbnails/aino.webp
 ---
