@@ -10,4 +10,5 @@ categories:
   - bim.json
 price: Freemium
 added: 2026-12-14
+thumbnail: /thumbnails/snaptrude.webp
 ---
