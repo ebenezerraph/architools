@@ -625,9 +625,16 @@ img {
   width: 100%;
 }
 
-/* Only the tool grid fades. Empty/error states swap instantly. */
+/* Grid to grid swaps fade out and back in with a transition. Coming from an
+ * empty/error state the grid is display:none, so a transition can't run;
+ * it fades in with a keyframe animation instead. Going into an error state is
+ * still instant. */
 .gallery-section>.tool-grid {
   transition: opacity var(--duration-base) var(--ease-enter);
+}
+
+.gallery-section>.tool-grid.is-entering {
+  animation: fade-in var(--duration-base) var(--ease-enter);
 }
 
 .gallery-section.is-switching>.tool-grid {
@@ -667,6 +674,18 @@ img {
   font-weight: 500;
   line-height: 1;
   color: var(--color-white);
+  transition: opacity var(--duration-base) var(--ease-enter);
+}
+
+/* The title follows the grid: it fades out and back in with it, or fades in
+ * when coming out of an empty/error state. */
+.toolbar-title.is-fading-out {
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-exit);
+}
+
+.toolbar-title.is-entering {
+  animation: fade-in var(--duration-base) var(--ease-enter);
 }
 
 /* Filter */
@@ -1042,12 +1061,6 @@ img {
   font-weight: 400;
   line-height: 1.25;
   text-align: center;
-}
-
-/* Advertise "Coming soon" state uses the 64px loader illustration */
-.empty-state-img--loader {
-  width: 64px;
-  height: 64px;
 }
 
 /* Page Footer */

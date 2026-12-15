@@ -254,6 +254,7 @@ const initialMatchesCount = initialCategory
       switchTimer = undefined;
     }
     pendingResetScroll = false;
+    toolbarHeading?.classList.remove('is-fading-out');
     gallerySection?.classList.remove('is-switching');
     if (toolGrid) toolGrid.hidden = true;
     if (emptyStateNoTools) emptyStateNoTools.hidden = true;
@@ -342,6 +343,20 @@ const initialMatchesCount = initialCategory
   let currentHeading: string | null = null;
   let pendingResetScroll = false;
 
+  // The grid is display:none in an error state, so it can't transition in.
+  // Re-adding the class restarts the keyframe fade each time it appears.
+  function fadeIn(el: HTMLElement | null) {
+    if (!el) return;
+    el.classList.remove('is-entering');
+    void el.offsetWidth;
+    el.classList.add('is-entering');
+    el.addEventListener(
+      'animationend',
+      () => el.classList.remove('is-entering'),
+      { once: true }
+    );
+  }
+
   function swapGallery(resetScroll = false) {
     if (resetScroll) pendingResetScroll = true;
 
@@ -359,24 +374,44 @@ const initialMatchesCount = initialCategory
         window.scrollTo(0, 0);
         pendingResetScroll = false;
       }
+      toolbarHeading?.classList.remove('is-fading-out');
       gallerySection?.classList.remove('is-switching');
     };
 
-    // Error states (no tools, no results, "Coming soon") appear and disappear
-    // instantly. Only a swap from one grid to another fades.
+    // The title only fades when its text is changing (a price filter leaves it
+    // alone), or when it is already mid-fade from an earlier swap.
+    const headingChanging = Boolean(
+      toolbarHeading &&
+        ((currentHeading !== null && toolbarHeading.textContent !== currentHeading) ||
+          toolbarHeading.classList.contains('is-fading-out'))
+    );
+
+    // Going into an error state (no tools, no results, "Coming soon") is
+    // instant. Coming out of one, the grid and title fade in. A swap from one
+    // grid to another fades out, swaps, then fades back in.
     const gridShowingNow = Boolean(toolGrid && !toolGrid.hidden);
     const gridShowingNext = cards.some((card) => cardMatches(card).visible);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion || !gridShowingNow || !gridShowingNext) {
+    if (reducedMotion || !gridShowingNext) {
       commitSwap();
       return;
     }
+    if (!gridShowingNow) {
+      commitSwap();
+      fadeIn(toolGrid);
+      if (headingChanging) fadeIn(toolbarHeading);
+      return;
+    }
 
+    // Drop any fade-in still running so it can't override the fade-out.
+    toolGrid?.classList.remove('is-entering');
+    toolbarHeading?.classList.remove('is-entering');
+    if (headingChanging) toolbarHeading?.classList.add('is-fading-out');
     gallerySection?.classList.add('is-switching');
     switchTimer = window.setTimeout(() => {
       switchTimer = undefined;
       commitSwap();
-    }, 150);
+    }, 75);
   }
 
   function selectCategory(
