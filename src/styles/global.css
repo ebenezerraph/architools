@@ -953,6 +953,7 @@ img {
 (max-width: 1024px) {
   .tool-arrow {
     opacity: 1;
+    color: var(--color-grey);
     transform: translate(0, 0);
   }
 }
