@@ -227,7 +227,7 @@ const socialPreviewUrl = socialPreviewPath
             suppressNextClick = true;
             window.setTimeout(() => {
               suppressNextClick = false;
-            }, 250);
+            }, 300);
 
             if (dx > 0 && shell.classList.contains('is-collapsed')) {
               setCollapsed(false);
@@ -251,19 +251,44 @@ const socialPreviewUrl = socialPreviewPath
       const mobileOpenBtn = document.getElementById('mobile-menu-open-btn');
       const mobileCloseBtn = document.getElementById('mobile-menu-close-btn');
       const mobileMenu = document.getElementById('mobile-menu');
+      const mobileMenuPanel = document.getElementById('mobile-menu-panel');
       const mobileNavLinks = Array.from(
         document.querySelectorAll<HTMLAnchorElement>('[data-mobile-nav-link]')
       );
+      let mobileMenuTimer: number | undefined;
 
       function setMobileMenuOpen(open: boolean) {
         if (!mobileMenu || !mobileOpenBtn) return;
-        mobileMenu.hidden = !open;
-        mobileOpenBtn.setAttribute('aria-expanded', String(open));
-        document.body.classList.toggle('is-menu-open', open);
+        const panel = mobileMenuPanel || mobileMenu;
+        if (mobileMenuTimer !== undefined) {
+          window.clearTimeout(mobileMenuTimer);
+          mobileMenuTimer = undefined;
+        }
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
         if (open) {
-          mobileCloseBtn?.focus();
+          mobileMenu.hidden = false;
+          void panel.offsetWidth;
+          panel.classList.add('is-open');
+          document.body.classList.add('is-menu-open');
+          mobileOpenBtn.setAttribute('aria-expanded', 'true');
+          mobileCloseBtn?.focus({ preventScroll: true });
         } else {
+          panel.classList.remove('is-open');
+          mobileOpenBtn.setAttribute('aria-expanded', 'false');
           mobileOpenBtn.focus();
+
+          if (reduced) {
+            mobileMenu.hidden = true;
+            document.body.classList.remove('is-menu-open');
+          } else {
+            mobileMenuTimer = window.setTimeout(() => {
+              mobileMenuTimer = undefined;
+              mobileMenu.hidden = true;
+              document.body.classList.remove('is-menu-open');
+            }, 150);
+          }
         }
       }
 

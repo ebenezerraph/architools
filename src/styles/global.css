@@ -40,9 +40,9 @@
    * Entered states use --ease-enter (ease-out), rest states use --ease-exit (ease-in).
    * Sidebar is inverted because its default state is open.
    */
-  --duration-fast: 75ms;
-  --duration-base: 150ms;
-  --duration-slow: 300ms;
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+
   --ease-enter: ease-out;
   --ease-exit: ease-in;
 }
@@ -127,7 +127,7 @@ img {
   justify-content: space-between;
   gap: var(--space-16);
   overflow: hidden;
-  transition: width var(--duration-base) var(--ease-enter);
+  transition: width var(--duration-fast) var(--ease-enter);
 }
 
 .sidebar-top {
@@ -282,7 +282,7 @@ img {
 /* Collapsed State */
 .app-shell.is-collapsed .sidebar {
   width: var(--sidebar-width-collapsed);
-  transition: width var(--duration-base) var(--ease-exit);
+  transition: width var(--duration-fast) var(--ease-exit);
 }
 
 .app-shell.is-collapsed .sidebar .brand-wordmark,
@@ -302,19 +302,19 @@ img {
 .app-shell.is-collapsed .sidebar .brand-mark-svg,
 .app-shell.is-collapsed .sidebar .brand-mark-fallback,
 .app-shell.is-collapsed .sidebar .brand-expand-icon {
-  transition: opacity var(--duration-base) var(--ease-exit), color var(--duration-base) var(--ease-exit);
+  transition: opacity var(--duration-fast) var(--ease-exit), color var(--duration-fast) var(--ease-exit);
 }
 
 .app-shell.is-collapsed .sidebar .brand-link:focus-visible .brand-mark-svg,
 .app-shell.is-collapsed .sidebar .brand-link:focus-visible .brand-mark-fallback {
   opacity: 0;
-  transition: opacity var(--duration-base) var(--ease-enter);
+  transition: opacity var(--duration-fast) var(--ease-enter);
 }
 
 .app-shell.is-collapsed .sidebar .brand-link:focus-visible .brand-expand-icon {
   opacity: 1;
   color: var(--color-white);
-  transition: opacity var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter);
+  transition: opacity var(--duration-fast) var(--ease-enter), color var(--duration-fast) var(--ease-enter);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -322,13 +322,13 @@ img {
   .app-shell.is-collapsed .sidebar .brand-link:hover .brand-mark-svg,
   .app-shell.is-collapsed .sidebar .brand-link:hover .brand-mark-fallback {
     opacity: 0;
-    transition: opacity var(--duration-base) var(--ease-enter);
+    transition: opacity var(--duration-fast) var(--ease-enter);
   }
 
   .app-shell.is-collapsed .sidebar .brand-link:hover .brand-expand-icon {
     opacity: 1;
     color: var(--color-white);
-    transition: opacity var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter);
+    transition: opacity var(--duration-fast) var(--ease-enter), color var(--duration-fast) var(--ease-enter);
   }
 }
 
@@ -451,29 +451,50 @@ img {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background-color: var(--color-black-800);
-  padding: var(--space-16) var(--space-12);
+  background-color: transparent;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: var(--space-16);
-  overflow-y: auto;
-  animation: fade-in var(--duration-fast) var(--ease-enter);
+  pointer-events: none;
 }
 
 .mobile-menu[hidden] {
   display: none;
 }
 
-.mobile-menu-top {
+.mobile-menu-header {
+  height: 64px;
+  width: 100%;
+  background-color: var(--color-black-800);
+  padding: var(--space-16) var(--space-12);
   display: flex;
-  flex-direction: column;
-  gap: var(--space-24);
-  min-height: 0;
-  flex: 0 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  pointer-events: auto;
 }
 
-.mobile-menu-top .sidebar-nav {
+.mobile-menu-panel {
+  flex: 1;
+  min-height: 0;
+  background-color: var(--color-black-800);
+  padding: var(--space-8) var(--space-12);
+  padding-bottom: max(var(--space-16), env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--space-16);
+  overflow-y: auto;
+  pointer-events: auto;
+  transform: translateY(100%);
+  transition: transform var(--duration-fast) var(--ease-exit);
+}
+
+.mobile-menu-panel.is-open {
+  transform: translateY(0);
+  transition: transform var(--duration-fast) var(--ease-enter);
+}
+
+.mobile-menu-panel .sidebar-nav {
   flex: 0 1 auto;
 }
 
@@ -548,7 +569,7 @@ img {
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: background-color var(--duration-base) var(--ease-exit), color var(--duration-base) var(--ease-exit), box-shadow var(--duration-base) var(--ease-exit);
+  transition: background-color var(--duration-fast) var(--ease-exit), color var(--duration-fast) var(--ease-exit), box-shadow var(--duration-fast) var(--ease-exit);
 }
 
 .header-btn-secondary {
@@ -565,7 +586,7 @@ img {
 
 @media (hover: hover) and (pointer: fine) {
   .header-btn:hover {
-    transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
+    transition: background-color var(--duration-fast) var(--ease-enter), color var(--duration-fast) var(--ease-enter), box-shadow var(--duration-fast) var(--ease-enter);
   }
 
   .header-btn-secondary:hover {
@@ -604,13 +625,13 @@ img {
   width: 100%;
 }
 
-.gallery-section > .tool-grid,
-.gallery-section > .empty-state {
-  transition: opacity var(--duration-base) var(--ease-enter);
+.gallery-section>.tool-grid,
+.gallery-section>.empty-state {
+  transition: opacity var(--duration-fast) var(--ease-enter);
 }
 
-.gallery-section.is-switching > .tool-grid,
-.gallery-section.is-switching > .empty-state {
+.gallery-section.is-switching>.tool-grid,
+.gallery-section.is-switching>.empty-state {
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-exit);
 }
@@ -634,12 +655,12 @@ img {
   padding: var(--space-16);
   margin: calc(var(--space-16) * -1);
   background-color: var(--color-black-900);
-  transition: box-shadow var(--duration-base) var(--ease-exit);
+  transition: box-shadow var(--duration-fast) var(--ease-exit);
 }
 
 .toolbar.is-stuck {
   box-shadow: var(--shadow-toolbar);
-  transition: box-shadow var(--duration-base) var(--ease-enter);
+  transition: box-shadow var(--duration-fast) var(--ease-enter);
 }
 
 .toolbar-title {
@@ -669,14 +690,14 @@ img {
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
-  transition: background-color var(--duration-base) var(--ease-exit), color var(--duration-base) var(--ease-exit), box-shadow var(--duration-base) var(--ease-exit);
+  transition: background-color var(--duration-fast) var(--ease-exit), color var(--duration-fast) var(--ease-exit), box-shadow var(--duration-fast) var(--ease-exit);
 }
 
 .filter-trigger[aria-expanded='true'] {
   background-color: var(--color-black-700);
   color: var(--color-white);
   box-shadow: inset 0 0 0 var(--stroke-width) var(--color-black-700);
-  transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
+  transition: background-color var(--duration-fast) var(--ease-enter), color var(--duration-fast) var(--ease-enter), box-shadow var(--duration-fast) var(--ease-enter);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -684,7 +705,7 @@ img {
     background-color: var(--color-black-700);
     color: var(--color-white);
     box-shadow: inset 0 0 0 var(--stroke-width) var(--color-black-700);
-    transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
+    transition: background-color var(--duration-fast) var(--ease-enter), color var(--duration-fast) var(--ease-enter), box-shadow var(--duration-fast) var(--ease-enter);
   }
 }
 
@@ -692,14 +713,14 @@ img {
   background-color: var(--color-black-800);
   color: var(--color-grey);
   box-shadow: inset 0 0 0 var(--stroke-width) var(--color-white);
-  transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
+  transition: background-color var(--duration-fast) var(--ease-enter), color var(--duration-fast) var(--ease-enter), box-shadow var(--duration-fast) var(--ease-enter);
 }
 
 .filter-trigger.is-active[aria-expanded='true'] {
   background-color: var(--color-black-700);
   color: var(--color-white);
   box-shadow: inset 0 0 0 var(--stroke-width) var(--color-white);
-  transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
+  transition: background-color var(--duration-fast) var(--ease-enter), color var(--duration-fast) var(--ease-enter), box-shadow var(--duration-fast) var(--ease-enter);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -707,7 +728,7 @@ img {
     background-color: var(--color-black-700);
     color: var(--color-white);
     box-shadow: inset 0 0 0 var(--stroke-width) var(--color-white);
-    transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
+    transition: background-color var(--duration-fast) var(--ease-enter), color var(--duration-fast) var(--ease-enter), box-shadow var(--duration-fast) var(--ease-enter);
   }
 }
 
@@ -717,12 +738,12 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform var(--duration-base) var(--ease-exit);
+  transition: transform var(--duration-fast) var(--ease-exit);
 }
 
 .filter-trigger[aria-expanded='true'] .filter-chevron {
   transform: rotate(180deg);
-  transition: transform var(--duration-base) var(--ease-enter);
+  transition: transform var(--duration-fast) var(--ease-enter);
 }
 
 .filter-dropdown {
@@ -863,18 +884,18 @@ img {
   object-position: top center;
   transform: scale(1);
   transform-origin: center;
-  transition: transform var(--duration-slow) var(--ease-exit);
+  transition: transform var(--duration-base) var(--ease-exit);
 }
 
 .tool-card:focus-visible .tool-thumb-img {
   transform: scale(1.1);
-  transition: transform var(--duration-slow) var(--ease-enter);
+  transition: transform var(--duration-base) var(--ease-enter);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .tool-card:hover .tool-thumb-img {
     transform: scale(1.1);
-    transition: transform var(--duration-slow) var(--ease-enter);
+    transition: transform var(--duration-base) var(--ease-enter);
   }
 }
 
@@ -911,24 +932,25 @@ img {
   flex-shrink: 0;
   opacity: 0;
   transform: translate(-8px, 8px);
-  transition: opacity var(--duration-slow) var(--ease-exit), transform var(--duration-slow) var(--ease-exit);
+  transition: opacity var(--duration-base) var(--ease-exit), transform var(--duration-base) var(--ease-exit);
 }
 
 .tool-card:focus-visible .tool-arrow {
   opacity: 1;
   transform: translate(0, 0);
-  transition: opacity var(--duration-slow) var(--ease-enter), transform var(--duration-slow) var(--ease-enter);
+  transition: opacity var(--duration-base) var(--ease-enter), transform var(--duration-base) var(--ease-enter);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .tool-card:hover .tool-arrow {
     opacity: 1;
     transform: translate(0, 0);
-    transition: opacity var(--duration-slow) var(--ease-enter), transform var(--duration-slow) var(--ease-enter);
+    transition: opacity var(--duration-base) var(--ease-enter), transform var(--duration-base) var(--ease-enter);
   }
 }
 
-@media (hover: none), (max-width: 1024px) {
+@media (hover: none),
+(max-width: 1024px) {
   .tool-arrow {
     opacity: 1;
     transform: translate(0, 0);
@@ -1076,18 +1098,18 @@ img {
   .app-shell.is-collapsed .sidebar .brand-expand-icon {
     opacity: 1;
     color: var(--color-grey);
-    transition: color var(--duration-base) var(--ease-exit);
+    transition: color var(--duration-fast) var(--ease-exit);
   }
 
   .app-shell.is-collapsed .sidebar .brand-link:focus-visible .brand-expand-icon {
     color: var(--color-white);
-    transition: color var(--duration-base) var(--ease-enter);
+    transition: color var(--duration-fast) var(--ease-enter);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .app-shell.is-collapsed .sidebar .brand-link:hover .brand-expand-icon {
       color: var(--color-white);
-      transition: color var(--duration-base) var(--ease-enter);
+      transition: color var(--duration-fast) var(--ease-enter);
     }
   }
 
@@ -1204,13 +1226,13 @@ img {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: color var(--duration-base) var(--ease-exit);
+    transition: color var(--duration-fast) var(--ease-exit);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .back-to-top-btn:hover {
       color: var(--color-white);
-      transition: color var(--duration-base) var(--ease-enter);
+      transition: color var(--duration-fast) var(--ease-enter);
     }
   }
 
