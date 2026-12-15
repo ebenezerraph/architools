@@ -604,6 +604,17 @@ img {
   width: 100%;
 }
 
+.gallery-section > .tool-grid,
+.gallery-section > .empty-state {
+  transition: opacity var(--duration-base) var(--ease-enter);
+}
+
+.gallery-section.is-switching > .tool-grid,
+.gallery-section.is-switching > .empty-state {
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-exit);
+}
+
 .toolbar-sentinel {
   height: 1px;
   margin-bottom: -17px;
@@ -914,6 +925,13 @@ img {
     opacity: 1;
     transform: translate(0, 0);
     transition: opacity var(--duration-slow) var(--ease-enter), transform var(--duration-slow) var(--ease-enter);
+  }
+}
+
+@media (hover: none), (max-width: 1024px) {
+  .tool-arrow {
+    opacity: 1;
+    transform: translate(0, 0);
   }
 }
 

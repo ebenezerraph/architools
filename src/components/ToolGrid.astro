@@ -225,6 +225,7 @@ const initialMatchesCount = initialCategory
   const initialCategory = gallerySection?.dataset.initialCategory || '';
   const selectedPrices = new Set<string>();
   let activeCategory = initialCategory;
+  let switchTimer: number | undefined;
 
   function getCategoryFromUrl(): string {
     const params = new URLSearchParams(window.location.search);
@@ -262,7 +263,7 @@ const initialMatchesCount = initialCategory
     });
   });
 
-  function updateCategoryUi(slug: string) {
+  function updateCategoryNav(slug: string): string {
     let matchedName = 'All categories';
 
     categoryLinks.forEach((link) => {
@@ -277,11 +278,8 @@ const initialMatchesCount = initialCategory
       }
     });
 
-    if (toolbarHeading) {
-      toolbarHeading.textContent = matchedName;
-    }
-
     document.title = slug ? `${matchedName} | ${siteTitle}` : siteTitle;
+    return matchedName;
   }
 
   function applyFilters() {
@@ -324,10 +322,19 @@ const initialMatchesCount = initialCategory
     }
   }
 
-  function selectCategory(slug: string, pushHistory = true) {
+  function selectCategory(
+    slug: string,
+    options: { pushHistory?: boolean; resetScroll?: boolean } = {}
+  ) {
+    const { pushHistory = true, resetScroll = false } = options;
+
+    if (switchTimer !== undefined) {
+      window.clearTimeout(switchTimer);
+      switchTimer = undefined;
+    }
+
     activeCategory = slug;
-    updateCategoryUi(slug);
-    applyFilters();
+    const matchedName = updateCategoryNav(slug);
 
     if (pushHistory) {
       const url = new URL(window.location.href);
@@ -335,13 +342,39 @@ const initialMatchesCount = initialCategory
       url.pathname = slug ? `/category/${slug}/` : '/';
       window.history.pushState({ category: slug }, '', url.toString());
     }
+
+    const commitSwap = () => {
+      if (toolbarHeading) {
+        toolbarHeading.textContent = matchedName;
+      }
+      applyFilters();
+      if (resetScroll) {
+        window.scrollTo(0, 0);
+      }
+      gallerySection?.classList.remove('is-switching');
+    };
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      commitSwap();
+      return;
+    }
+
+    gallerySection?.classList.add('is-switching');
+    switchTimer = window.setTimeout(() => {
+      switchTimer = undefined;
+      commitSwap();
+    }, 75);
   }
 
   // Restore category from URL on initial load (handles ?category=...)
   const urlCategory = getCategoryFromUrl();
   if (urlCategory !== activeCategory) {
     activeCategory = urlCategory;
-    updateCategoryUi(activeCategory);
+    const matchedName = updateCategoryNav(activeCategory);
+    if (toolbarHeading) {
+      toolbarHeading.textContent = matchedName;
+    }
     applyFilters();
   }
   const initialParams = new URLSearchParams(window.location.search);
@@ -359,10 +392,9 @@ const initialMatchesCount = initialCategory
       const slug = link.dataset.categoryLink || '';
       const isShowingAdvertise = Boolean(advertiseState && !advertiseState.hidden);
       if (slug !== activeCategory || isShowingAdvertise) {
-        selectCategory(slug, slug !== activeCategory);
         // Categories swap in place, so reset the scroll as a page load would.
         // Back/forward skip this and keep the browser's scroll restoration.
-        window.scrollTo(0, 0);
+        selectCategory(slug, { pushHistory: slug !== activeCategory, resetScroll: true });
       }
     });
   });
@@ -370,7 +402,7 @@ const initialMatchesCount = initialCategory
   window.addEventListener('popstate', () => {
     const nextCategory = getCategoryFromUrl();
     if (nextCategory !== activeCategory) {
-      selectCategory(nextCategory, false);
+      selectCategory(nextCategory, { pushHistory: false, resetScroll: false });
     }
   });
 

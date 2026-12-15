@@ -58,18 +58,10 @@ const socialPreviewUrl = socialPreviewPath
       <script is:inline>
         (function () {
           try {
+            localStorage.removeItem('architools:sidebar-collapsed');
             var shell = document.getElementById('app-shell');
             if (!shell) return;
-            var isOverlayRange = window.matchMedia('(min-width: 426px) and (max-width: 1024px)').matches;
-            var shouldCollapse;
-            if (isOverlayRange) {
-              shouldCollapse = true;
-            } else {
-              var saved = localStorage.getItem('architools:sidebar-collapsed');
-              shouldCollapse =
-                saved !== null ? saved === 'true' : window.innerWidth <= 1024;
-            }
-            if (shouldCollapse) {
+            if (window.innerWidth <= 1024) {
               shell.classList.add('is-collapsed');
             }
           } catch (e) {}
@@ -123,16 +115,11 @@ const socialPreviewUrl = socialPreviewPath
       );
       const overlayMedia = window.matchMedia('(min-width: 426px) and (max-width: 1024px)');
 
-      function setCollapsed(collapsed: boolean, persist = true) {
+      function setCollapsed(collapsed: boolean) {
         if (!shell) return;
         shell.classList.toggle('is-collapsed', collapsed);
         if (collapseBtn) {
           collapseBtn.setAttribute('aria-expanded', String(!collapsed));
-        }
-        if (persist && !overlayMedia.matches) {
-          try {
-            localStorage.setItem('architools:sidebar-collapsed', String(collapsed));
-          } catch (e) {}
         }
       }
 
@@ -158,7 +145,7 @@ const socialPreviewUrl = socialPreviewPath
       sidebarNavLinks.forEach((link) => {
         link.addEventListener('click', () => {
           if (overlayMedia.matches) {
-            setCollapsed(true, false);
+            setCollapsed(true);
           }
         });
       });
@@ -171,7 +158,7 @@ const socialPreviewUrl = socialPreviewPath
           sidebar &&
           !sidebar.contains(e.target as Node)
         ) {
-          setCollapsed(true, false);
+          setCollapsed(true);
         }
       });
 
@@ -182,22 +169,15 @@ const socialPreviewUrl = socialPreviewPath
           shell &&
           !shell.classList.contains('is-collapsed')
         ) {
-          setCollapsed(true, false);
+          setCollapsed(true);
         }
       });
 
       overlayMedia.addEventListener('change', (e) => {
         if (e.matches) {
-          setCollapsed(true, false);
+          setCollapsed(true);
         } else {
-          let shouldCollapse = window.innerWidth <= 1024;
-          try {
-            const saved = localStorage.getItem('architools:sidebar-collapsed');
-            if (saved !== null) {
-              shouldCollapse = saved === 'true';
-            }
-          } catch (err) {}
-          setCollapsed(shouldCollapse, false);
+          setCollapsed(window.innerWidth <= 1024);
         }
       });
 
@@ -250,9 +230,9 @@ const socialPreviewUrl = socialPreviewPath
             }, 250);
 
             if (dx > 0 && shell.classList.contains('is-collapsed')) {
-              setCollapsed(false, false);
+              setCollapsed(false);
             } else if (dx < 0 && !shell.classList.contains('is-collapsed')) {
-              setCollapsed(true, false);
+              setCollapsed(true);
             }
           }
         });

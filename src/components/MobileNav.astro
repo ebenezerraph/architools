@@ -17,8 +17,7 @@ const categories = rawCategories.sort((a, b) =>
 
 const logomarkSvg = getPublicSvg('logos/logomark.svg', 'brand-mark-svg');
 const wordmarkSvg = getPublicSvg('logos/wordmark.svg', 'brand-wordmark-svg');
-const panelLeftSvg = getLucideIcon('panel-left');
-const panelLeftCloseSvg = getLucideIcon('panel-left-close');
+const panelTopCloseSvg = getLucideIcon('panel-top-close');
 const xSvg = getLucideIcon('x');
 const houseSvg = getLucideIcon('house');
 
@@ -60,10 +59,10 @@ const submitToolUrl = settings.submit_tool_url || '#';
     aria-controls="mobile-menu"
   >
     <span class="panel-icon-rest" aria-hidden="true">
-      <Fragment set:html={panelLeftSvg} />
+      <Fragment set:html={panelTopCloseSvg} />
     </span>
     <span class="panel-icon-hover" aria-hidden="true">
-      <Fragment set:html={panelLeftCloseSvg} />
+      <Fragment set:html={panelTopCloseSvg} />
     </span>
   </button>
 </header>
