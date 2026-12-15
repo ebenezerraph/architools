@@ -249,6 +249,12 @@ const initialMatchesCount = initialCategory
   // sidebar selection and toolbar title as they are.
   function showAdvertiseState() {
     if (!advertiseState) return;
+    if (switchTimer !== undefined) {
+      window.clearTimeout(switchTimer);
+      switchTimer = undefined;
+    }
+    pendingResetScroll = false;
+    gallerySection?.classList.remove('is-switching');
     if (toolGrid) toolGrid.hidden = true;
     if (emptyStateNoTools) emptyStateNoTools.hidden = true;
     if (emptyStateNoResults) emptyStateNoResults.hidden = true;
@@ -282,6 +288,14 @@ const initialMatchesCount = initialCategory
     return matchedName;
   }
 
+  function cardMatches(card: HTMLElement) {
+    const cardCategories = (card.dataset.categories || '').split(',').filter(Boolean);
+    const matchesCategory = !activeCategory || cardCategories.includes(activeCategory);
+    const price = card.dataset.price || '';
+    const matchesPrice = selectedPrices.size === 0 || selectedPrices.has(price);
+    return { matchesCategory, visible: matchesCategory && matchesPrice };
+  }
+
   function applyFilters() {
     if (advertiseState) {
       advertiseState.hidden = true;
@@ -290,13 +304,8 @@ const initialMatchesCount = initialCategory
     let visibleCount = 0;
 
     cards.forEach((card) => {
-      const cardCategories = (card.dataset.categories || '').split(',').filter(Boolean);
-      const matchesCategory = !activeCategory || cardCategories.includes(activeCategory);
+      const { matchesCategory, visible } = cardMatches(card);
       if (matchesCategory) categoryMatches += 1;
-
-      const price = card.dataset.price || '';
-      const matchesPrice = selectedPrices.size === 0 || selectedPrices.has(price);
-      const visible = matchesCategory && matchesPrice;
       card.hidden = !visible;
       if (visible) visibleCount += 1;
     });
@@ -353,8 +362,12 @@ const initialMatchesCount = initialCategory
       gallerySection?.classList.remove('is-switching');
     };
 
+    // Error states (no tools, no results, "Coming soon") appear and disappear
+    // instantly. Only a swap from one grid to another fades.
+    const gridShowingNow = Boolean(toolGrid && !toolGrid.hidden);
+    const gridShowingNext = cards.some((card) => cardMatches(card).visible);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
+    if (reducedMotion || !gridShowingNow || !gridShowingNext) {
       commitSwap();
       return;
     }
