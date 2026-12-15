@@ -9,6 +9,6 @@ categories:
   - 3d-modelling.json
   - bim.json
 price: Freemium
-added: 2026-12-14
+added: '2026-12-14T13:45'
 thumbnail: /thumbnails/snaptrude.webp
 ---

@@ -79,9 +79,13 @@ content:
         options:
           media: thumbnails
       - name: added
-        label: Added Date
+        label: Added
         type: date
         required: true
+        description: "Date and time the tool was added. Newest first on the site. Defaults to right now."
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm"
 
   - name: categories
     label: Categories

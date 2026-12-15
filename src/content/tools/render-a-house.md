@@ -8,6 +8,6 @@ description: >-
 categories:
   - rendering.json
 price: Freemium
-added: 2026-12-14
+added: '2026-12-14T13:35'
 thumbnail: /thumbnails/render-a-house.webp
 ---

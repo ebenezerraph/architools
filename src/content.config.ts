@@ -11,7 +11,7 @@ const tools = defineCollection({
     categories: z.array(z.string()).default([]),
     price: z.enum(PRICE_OPTIONS),
     thumbnail: z.string().optional().nullable(),
-    added: z.coerce.date().optional().nullable(),
+    added: z.coerce.date(),
   }),
 });
 

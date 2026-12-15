@@ -9,6 +9,6 @@ categories:
   - cad.json
   - 3d-modelling.json
 price: Freemium
-added: 2026-12-14
+added: '2026-12-14T12:27'
 thumbnail: /thumbnails/illoca.webp
 ---

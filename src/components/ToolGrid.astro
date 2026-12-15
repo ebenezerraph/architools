@@ -331,12 +331,8 @@ const initialMatchesCount = initialCategory
 
     if (pushHistory) {
       const url = new URL(window.location.href);
-      url.pathname = '/';
-      if (slug) {
-        url.searchParams.set('category', slug);
-      } else {
-        url.searchParams.delete('category');
-      }
+      url.searchParams.delete('category');
+      url.pathname = slug ? `/category/${slug}/` : '/';
       window.history.pushState({ category: slug }, '', url.toString());
     }
   }
@@ -347,6 +343,13 @@ const initialMatchesCount = initialCategory
     activeCategory = urlCategory;
     updateCategoryUi(activeCategory);
     applyFilters();
+  }
+  const initialParams = new URLSearchParams(window.location.search);
+  if (initialParams.has('category')) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('category');
+    url.pathname = urlCategory ? `/category/${urlCategory}/` : '/';
+    window.history.replaceState({ category: urlCategory }, '', url.toString());
   }
 
   categoryLinks.forEach((link) => {
