@@ -34,7 +34,7 @@
   --sidebar-width-collapsed: 56px;
 
   /* Shadows */
-  --shadow-toolbar: 0 2px 6px 1px rgba(0, 0, 0, 0.2);
+  --shadow-toolbar: 0 2px 6px 1px rgba(10, 10, 10, 0.2);
 
   /* Transitions
    * Entered states use --ease-enter (ease-out), rest states use --ease-exit (ease-in).
