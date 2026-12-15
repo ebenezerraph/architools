@@ -18,7 +18,7 @@ const logomarkSvg = getPublicSvg('logos/logomark.svg', 'brand-mark-svg');
 const wordmarkSvg = getPublicSvg('logos/wordmark.svg', 'brand-wordmark-svg');
 const panelLeftSvg = getLucideIcon('panel-left');
 const panelLeftCloseSvg = getLucideIcon('panel-left-close');
-const panelRightCloseSvg = getLucideIcon('panel-right-close');
+const panelLeftOpenSvg = getLucideIcon('panel-left-open');
 const houseSvg = getLucideIcon('house');
 ---
 
@@ -40,7 +40,7 @@ const houseSvg = getLucideIcon('house');
             )
           }
           <span class="brand-expand-icon" aria-hidden="true">
-            <Fragment set:html={panelRightCloseSvg} />
+            <Fragment set:html={panelLeftOpenSvg} />
           </span>
         </span>
         <span class="brand-wordmark">
