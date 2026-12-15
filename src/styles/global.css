@@ -970,6 +970,19 @@ img {
   font-weight: 400;
   line-height: 1.25;
   color: var(--color-grey);
+  transition: color var(--duration-base) var(--ease-exit);
+}
+
+.tool-card:focus-visible .tool-description {
+  color: var(--color-white);
+  transition: color var(--duration-base) var(--ease-enter);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool-card:hover .tool-description {
+    color: var(--color-white);
+    transition: color var(--duration-base) var(--ease-enter);
+  }
 }
 
 .tool-price-tag {

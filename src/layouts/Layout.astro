@@ -256,8 +256,28 @@ const socialPreviewUrl = socialPreviewPath
         document.querySelectorAll<HTMLAnchorElement>('[data-mobile-nav-link]')
       );
       let mobileMenuTimer: number | undefined;
+      let lockedScrollY = 0;
+      let pageScrollLocked = false;
 
-      function setMobileMenuOpen(open: boolean) {
+      // Fixing the body is the reliable way to stop the page scrolling behind
+      // the menu on iOS Safari. The scroll position is saved and restored.
+      function lockPageScroll() {
+        if (pageScrollLocked) return;
+        lockedScrollY = window.scrollY;
+        document.body.style.top = `-${lockedScrollY}px`;
+        document.body.classList.add('is-menu-open');
+        pageScrollLocked = true;
+      }
+
+      function unlockPageScroll() {
+        if (!pageScrollLocked) return;
+        document.body.classList.remove('is-menu-open');
+        document.body.style.top = '';
+        window.scrollTo(0, lockedScrollY);
+        pageScrollLocked = false;
+      }
+
+      function setMobileMenuOpen(open: boolean, immediate = false) {
         if (!mobileMenu || !mobileOpenBtn) return;
         const panel = mobileMenuPanel || mobileMenu;
         if (mobileMenuTimer !== undefined) {
@@ -268,29 +288,46 @@ const socialPreviewUrl = socialPreviewPath
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         if (open) {
+          mobileMenu.classList.remove('is-closing');
           mobileMenu.hidden = false;
           void panel.offsetWidth;
           panel.classList.add('is-open');
-          document.body.classList.add('is-menu-open');
+          lockPageScroll();
           mobileOpenBtn.setAttribute('aria-expanded', 'true');
           mobileCloseBtn?.focus({ preventScroll: true });
         } else {
           panel.classList.remove('is-open');
           mobileOpenBtn.setAttribute('aria-expanded', 'false');
-          mobileOpenBtn.focus();
+          // Release the page right away so the real top bar is back in place
+          // before the menu header fades out over it.
+          unlockPageScroll();
 
-          if (reduced) {
+          if (immediate || reduced) {
+            mobileMenu.classList.remove('is-closing');
             mobileMenu.hidden = true;
-            document.body.classList.remove('is-menu-open');
           } else {
+            mobileMenu.classList.add('is-closing');
             mobileMenuTimer = window.setTimeout(() => {
               mobileMenuTimer = undefined;
               mobileMenu.hidden = true;
-              document.body.classList.remove('is-menu-open');
+              mobileMenu.classList.remove('is-closing');
             }, 150);
+          }
+
+          if (!immediate) {
+            mobileOpenBtn.focus({ preventScroll: true });
           }
         }
       }
+
+      // If the screen grows past the phone layout while the menu is open
+      // (rotation, resizing), close it straight away.
+      const mobileLayoutQuery = window.matchMedia('(min-width: 426px)');
+      mobileLayoutQuery.addEventListener('change', (e) => {
+        if (e.matches && mobileMenu && !mobileMenu.hidden) {
+          setMobileMenuOpen(false, true);
+        }
+      });
 
       if (mobileOpenBtn && mobileMenu) {
         mobileOpenBtn.addEventListener('click', () => {

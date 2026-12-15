@@ -311,45 +311,44 @@ const initialMatchesCount = initialCategory
       emptyStateNoResults.hidden = categoryMatches === 0 || visibleCount > 0;
     }
 
-    if (trigger) {
-      const isActive = selectedPrices.size > 0;
-      trigger.classList.toggle('is-active', isActive);
-      if (isActive) {
-        trigger.setAttribute('aria-label', `Filter, ${selectedPrices.size} applied`);
-      } else {
-        trigger.removeAttribute('aria-label');
-      }
+    updateFilterTrigger();
+  }
+
+  // The filter button reflects the selection straight away, while the gallery
+  // itself waits for the fade.
+  function updateFilterTrigger() {
+    if (!trigger) return;
+    const isActive = selectedPrices.size > 0;
+    trigger.classList.toggle('is-active', isActive);
+    if (isActive) {
+      trigger.setAttribute('aria-label', `Filter, ${selectedPrices.size} applied`);
+    } else {
+      trigger.removeAttribute('aria-label');
     }
   }
 
-  function selectCategory(
-    slug: string,
-    options: { pushHistory?: boolean; resetScroll?: boolean } = {}
-  ) {
-    const { pushHistory = true, resetScroll = false } = options;
+  // Shared by category changes and filter changes: fade the gallery out, swap
+  // the content, then fade it back in. A pending swap is replaced by the newest
+  // one, and the commit reads the latest state so nothing is lost.
+  let currentHeading: string | null = null;
+  let pendingResetScroll = false;
+
+  function swapGallery(resetScroll = false) {
+    if (resetScroll) pendingResetScroll = true;
 
     if (switchTimer !== undefined) {
       window.clearTimeout(switchTimer);
       switchTimer = undefined;
     }
 
-    activeCategory = slug;
-    const matchedName = updateCategoryNav(slug);
-
-    if (pushHistory) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('category');
-      url.pathname = slug ? `/category/${slug}/` : '/';
-      window.history.pushState({ category: slug }, '', url.toString());
-    }
-
     const commitSwap = () => {
-      if (toolbarHeading) {
-        toolbarHeading.textContent = matchedName;
+      if (toolbarHeading && currentHeading !== null) {
+        toolbarHeading.textContent = currentHeading;
       }
       applyFilters();
-      if (resetScroll) {
+      if (pendingResetScroll) {
         window.scrollTo(0, 0);
+        pendingResetScroll = false;
       }
       gallerySection?.classList.remove('is-switching');
     };
@@ -365,6 +364,26 @@ const initialMatchesCount = initialCategory
       switchTimer = undefined;
       commitSwap();
     }, 150);
+  }
+
+  function selectCategory(
+    slug: string,
+    options: { pushHistory?: boolean; resetScroll?: boolean } = {}
+  ) {
+    const { pushHistory = true, resetScroll = false } = options;
+
+    activeCategory = slug;
+    const matchedName = updateCategoryNav(slug);
+    currentHeading = matchedName;
+
+    if (pushHistory) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('category');
+      url.pathname = slug ? `/category/${slug}/` : '/';
+      window.history.pushState({ category: slug }, '', url.toString());
+    }
+
+    swapGallery(resetScroll);
   }
 
   // Restore category from URL on initial load (handles ?category=...)
@@ -439,7 +458,8 @@ const initialMatchesCount = initialCategory
         selectedPrices.add(price);
         pill.setAttribute('aria-pressed', 'true');
       }
-      applyFilters();
+      updateFilterTrigger();
+      swapGallery();
     });
   });
 
