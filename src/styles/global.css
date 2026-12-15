@@ -1181,8 +1181,30 @@ img {
     justify-content: space-between;
   }
 
+  /* On phones the header buttons live in the mobile menu, so hide only them.
+   * The header stays visible when it holds the ad banner, and is hidden when
+   * the banner is off so no empty gap is left behind. */
   .site-header {
     display: none;
+  }
+
+  .site-header:has(.ad-slot) {
+    display: flex;
+  }
+
+  .site-header .header-actions {
+    display: none;
+  }
+
+  /* The banner is a wide image, so let it keep its own proportions on phones
+   * instead of cropping it to the fixed 160px desktop height. */
+  .ad-slot {
+    height: auto;
+  }
+
+  .ad-slot-img {
+    height: auto;
+    object-fit: contain;
   }
 
   .main-area {
