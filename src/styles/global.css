@@ -996,19 +996,6 @@ img {
   font-size: 12px;
   font-weight: 400;
   line-height: 1;
-  transition: color var(--duration-base) var(--ease-exit);
-}
-
-.tool-card:focus-visible .tool-price-tag {
-  color: var(--color-white);
-  transition: color var(--duration-base) var(--ease-enter);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tool-card:hover .tool-price-tag {
-    color: var(--color-white);
-    transition: color var(--duration-base) var(--ease-enter);
-  }
 }
 
 /* Empty States */
@@ -1057,10 +1044,10 @@ img {
   text-align: center;
 }
 
-/* Advertise "Coming soon" state uses the 48px loader illustration */
+/* Advertise "Coming soon" state uses the 64px loader illustration */
 .empty-state-img--loader {
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
 }
 
 /* Page Footer */
