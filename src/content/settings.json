@@ -8,6 +8,8 @@
   "credit_name": "Ebenezer Raphael",
   "credit_url": "https://ebenezerraph.framer.website/",
   "ad_banner": {
-    "enabled": false
+    "enabled": true,
+    "image": "/banners/AD.png",
+    "link": "https://archi-tools.pages.dev/"
   }
 }
