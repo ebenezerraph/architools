@@ -7,6 +7,6 @@ description: >-
 categories:
   - magazine.json
 price: Free
+thumbnail: /thumbnails/arch20.png
 added: 2026-12-16T14:21
-thumbnail: /thumbnails/arch2o.webp
 ---
