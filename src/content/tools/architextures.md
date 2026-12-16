@@ -2,7 +2,7 @@
 name: Architextures
 url: https://architextures.org/
 description: >-
-  Web-based digital material library offering seamless textures, PBR materials
+  A web-based digital material library offering seamless textures, PBR materials
   and hatches for CAD and BIM, free for personal and educational use.
 categories:
   - rendering.json
