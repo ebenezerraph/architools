@@ -1,9 +1,7 @@
 ---
 name: Shadowmap
 url: https://shadowmap.org/
-description: >-
-  Web-based 3D tool for exploring sun paths, daylight exposure, and shadow
-  analysis for any site or building, anywhere in the world.
+description: " A web-based 3D tool for exploring sun paths, daylight exposure, and shadow analysis for any site or building, anywhere in the world."
 categories:
   - site-analysis.json
 price: Freemium
