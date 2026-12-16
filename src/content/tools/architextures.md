@@ -7,6 +7,6 @@ description: >-
 categories:
   - rendering.json
 price: Freemium
+thumbnail: /thumbnails/architextures.png
 added: 2026-12-16T14:23
-thumbnail: /thumbnails/architextures.webp
 ---
