@@ -8,4 +8,5 @@ categories:
   - leaning-resource.json
 price: Freemium
 added: 2026-12-16T13:24
+thumbnail: /thumbnails/30x40-design-workshop.webp
 ---
