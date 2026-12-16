@@ -217,6 +217,7 @@ const initialMatchesCount = initialCategory
   const emptyStateNoTools = document.getElementById('empty-state-no-tools');
   const emptyStateNoResults = document.getElementById('empty-state-no-results');
   const advertiseState = document.getElementById('advertise-state');
+  const siteHero = document.getElementById('site-hero');
   const advertiseTriggers = Array.from(
     document.querySelectorAll<HTMLElement>('[data-advertise-trigger]')
   );
@@ -295,6 +296,9 @@ const initialMatchesCount = initialCategory
         link.removeAttribute('aria-current');
       }
     });
+
+    // The hero line belongs to "All categories" only
+    if (siteHero) siteHero.hidden = slug !== '';
 
     document.title = slug ? `${matchedName} | ${siteTitle}` : siteTitle;
     return matchedName;

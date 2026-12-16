@@ -1,6 +1,13 @@
 ---
 import settings from '../content/settings.json';
 
+interface Props {
+  activeSlug?: string | null;
+}
+
+// The hero line only shows under "All categories" (activeSlug === null).
+const { activeSlug = null } = Astro.props;
+
 const showAd = Boolean(settings.ad_banner?.enabled && settings.ad_banner?.image);
 const adImage = settings.ad_banner?.image || '';
 const adLink = settings.ad_banner?.link || '';
@@ -32,7 +39,9 @@ const submitToolUrl = settings.submit_tool_url || '#';
     </a>
   </div>
 
-  <p class="site-hero"><span>{settings.meta_description}</span></p>
+  <p id="site-hero" class="site-hero" hidden={activeSlug !== null}>
+    <span>{settings.meta_description}</span>
+  </p>
 
   {
     showAd && (

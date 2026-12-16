@@ -72,7 +72,7 @@ const socialPreviewUrl = socialPreviewPath
       <Sidebar activeSlug={activeSlug} />
 
       <main class="main-area">
-        <Header />
+        <Header activeSlug={activeSlug} />
         <slot />
         <footer class="page-footer">
           &copy; {currentYear}. {copyrightText}{' '}
