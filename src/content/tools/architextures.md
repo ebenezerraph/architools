@@ -8,4 +8,5 @@ categories:
   - rendering.json
 price: Freemium
 added: 2026-12-16T14:23
+thumbnail: /thumbnails/architextures.webp
 ---
