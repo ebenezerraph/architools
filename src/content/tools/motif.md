@@ -10,4 +10,5 @@ categories:
   - 3d-modelling.json
 price: Paid
 added: 2026-12-16T14:16
+thumbnail: /thumbnails/motif.webp
 ---
