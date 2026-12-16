@@ -9,6 +9,6 @@ categories:
   - cad.json
   - 3d-modelling.json
 price: Paid
+thumbnail: /thumbnails/motif.png
 added: 2026-12-16T14:16
-thumbnail: /thumbnails/motif.webp
 ---
