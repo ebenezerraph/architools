@@ -8,4 +8,5 @@ categories:
   - site-analysis.json
 price: Freemium
 added: 2026-12-16T14:18
+thumbnail: /thumbnails/urbaneyes.webp
 ---
