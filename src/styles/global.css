@@ -796,6 +796,9 @@ img {
   gap: var(--space-8);
 }
 
+/* Pills reorder and switch between selected and unselected instantly (no
+ * background transition, and none on the selected rule). Only the text colour
+ * fades on hover, as before. */
 .filter-pill {
   display: inline-flex;
   align-items: center;
@@ -808,20 +811,20 @@ img {
   font-size: 14px;
   font-weight: 400;
   line-height: 1;
-  transition: background-color var(--duration-base) var(--ease-exit), color var(--duration-base) var(--ease-exit);
+  transition: color var(--duration-base) var(--ease-exit);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .filter-pill:hover {
     color: var(--color-white);
-    transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter);
+    transition: color var(--duration-base) var(--ease-enter);
   }
 }
 
 .filter-pill[aria-pressed='true'] {
   background-color: var(--color-white);
   color: var(--color-black-800);
-  transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter);
+  transition: none;
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -69,8 +69,8 @@ content:
         options:
           values:
             - Free
-            - Paid
             - Freemium
+            - Paid
       - name: thumbnail
         label: Thumbnail
         type: image
