@@ -8,5 +8,5 @@ categories:
   - site-analysis.json
 price: Freemium
 thumbnail: /thumbnails/shadowmap.png
-added: 2026-12-16T15:18
+added: 2026-11-02T15:18
 ---
