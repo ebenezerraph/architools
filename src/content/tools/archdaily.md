@@ -7,6 +7,6 @@ description: >-
 categories:
   - magazine.json
 price: Freemium
+thumbnail: /thumbnails/archdaily.png
 added: 2026-11-02T13:40
-thumbnail: /thumbnails/archdaily.webp
 ---
