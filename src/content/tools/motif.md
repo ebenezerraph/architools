@@ -2,8 +2,8 @@
 name: Motif
 url: https://motif.io/
 description: >-
-  Agent-native browser BIM platform from the team that built Revit and AutoCAD,
-  for teams and AI agents sharing one live model.
+  An agent-native browser BIM platform from the team that built Revit and
+  AutoCAD, for teams and AI agents sharing one live model.
 categories:
   - bim.json
   - cad.json
