@@ -7,5 +7,5 @@ description: >-
 categories:
   - magazine.json
 price: Freemium
-added: 2026-12-02T13:40
+added: 2026-11-02T13:40
 ---
