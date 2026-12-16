@@ -7,6 +7,6 @@ description: >-
 categories:
   - magazine.json
 price: Freemium
+thumbnail: /thumbnails/architecturaldigest.png
 added: 2026-12-16T13:27
-thumbnail: /thumbnails/architectural-digest.webp
 ---
