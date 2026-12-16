@@ -7,6 +7,6 @@ description: >-
 categories:
   - magazine.json
 price: Freemium
+thumbnail: /thumbnails/architizer.png
 added: 2026-12-16T14:21
-thumbnail: /thumbnails/architizer.webp
 ---
