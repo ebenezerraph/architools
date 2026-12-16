@@ -8,4 +8,5 @@ categories:
   - cad.json
 price: Freemium
 added: 2026-12-16T14:20
+thumbnail: /thumbnails/smartdraw.webp
 ---
