@@ -8,4 +8,5 @@ categories:
   - magazine.json
 price: Freemium
 added: 2026-11-02T13:40
+thumbnail: /thumbnails/archdaily.webp
 ---
