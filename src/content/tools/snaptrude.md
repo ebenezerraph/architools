@@ -5,6 +5,7 @@ description: >-
   An AI-native cloud BIM platform for early site analysis, rapid concept
   massing, and clean export into Revit and Rhino workflows.
 categories:
+  - cad.json
   - 3d-modelling.json
   - bim.json
 price: Freemium
