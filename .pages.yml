@@ -54,6 +54,7 @@ content:
       - name: categories
         label: Categories
         type: reference
+        required: true
         options:
           collection: categories
           multiple: true
