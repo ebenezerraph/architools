@@ -7,6 +7,6 @@ description: >-
 categories:
   - site-analysis.json
 price: Freemium
+thumbnail: /thumbnails/urbaneyes.png
 added: 2026-12-16T14:18
-thumbnail: /thumbnails/urbaneyes.webp
 ---
