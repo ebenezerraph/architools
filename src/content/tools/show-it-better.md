@@ -8,4 +8,5 @@ categories:
   - leaning-resource.json
 price: Freemium
 added: 2026-12-16T13:29
+thumbnail: /thumbnails/show-it-better.webp
 ---
