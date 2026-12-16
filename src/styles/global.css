@@ -1075,14 +1075,14 @@ img {
 }
 
 .page-footer-link {
-  color: inherit;
+  color: var(--color-white);
   text-decoration: none;
   transition: color var(--duration-base) var(--ease-exit);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .page-footer-link:hover {
-    color: var(--color-white);
+    color: var(--color-grey);
     transition: color var(--duration-base) var(--ease-enter);
   }
 }
