@@ -5,6 +5,8 @@ description: >-
   An agent-native browser BIM platform from the team that built Revit and
   AutoCAD, for teams and AI agents sharing one live model.
 categories:
+  - cad.json
+  - 3d-modelling.json
   - bim.json
 price: Paid
 thumbnail: /thumbnails/motif.png
