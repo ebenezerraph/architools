@@ -6,7 +6,6 @@ description: >-
   natural-language prompts into editable 2D floor plans and 3D massing models,
   exportable to Revit and Rhino.
 categories:
-  - cad.json
   - 3d-modelling.json
 price: Freemium
 thumbnail: /thumbnails/illoca.webp
