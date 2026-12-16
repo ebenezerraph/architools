@@ -866,9 +866,11 @@ img {
   text-decoration: none;
 }
 
-/* No focus ring around the card on tablet and mobile (up to 1024px). The
-   image zoom, arrow and white description still show which card is focused. */
-@media (max-width: 1024px) {
+/* No focus ring around the card on touch devices or small screens. The image
+   zoom, arrow and white description still show which card is focused. */
+@media (max-width: 1024px),
+(hover: none),
+(pointer: coarse) {
   .tool-card:focus-visible {
     outline: none;
   }
