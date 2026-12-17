@@ -13,7 +13,7 @@ interface Props {
 
 const { title, tools, initialCategory = null } = Astro.props;
 
-// Category names for the card labels (shown on every category page)
+// Category names for the card labels (only shown under "All categories")
 const categoryEntries = await getCollection('categories');
 const categoryNames = new Map(categoryEntries.map((c) => [slugify(c.id), c.data.name]));
 
@@ -34,7 +34,7 @@ const initialMatchesCount = initialCategory
 
 <section
   id="gallery-section"
-  class="gallery-section show-card-categories"
+  class:list={['gallery-section', { 'show-card-categories': !initialCategory }]}
   aria-labelledby="toolbar-heading"
   data-site-title={settings.site_title}
   data-initial-category={initialCategory || ''}
@@ -312,8 +312,8 @@ const initialMatchesCount = initialCategory
       }
     });
 
-    // The hero line belongs to "All categories" only. The card category labels
-    // show on every page, so `show-card-categories` stays on permanently.
+    // The hero line and the card category labels belong to "All categories" only
+    gallerySection?.classList.toggle('show-card-categories', slug === '');
     if (siteHero) siteHero.hidden = slug !== '';
 
     document.title = slug ? `${matchedName} | ${siteTitle}` : siteTitle;
