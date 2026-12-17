@@ -1,5 +1,5 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { PRICE_OPTIONS } from '../config/pricing';
 import settings from '../content/settings.json';
 import { getLucideIcon, publicFileExists } from '../utils/icons';
@@ -12,6 +12,10 @@ interface Props {
 }
 
 const { title, tools, initialCategory = null } = Astro.props;
+
+// Category names for the card labels (only shown under "All categories")
+const categoryEntries = await getCollection('categories');
+const categoryNames = new Map(categoryEntries.map((c) => [slugify(c.id), c.data.name]));
 
 const chevronDownSvg = getLucideIcon('chevron-down');
 const arrowUpRightSvg = getLucideIcon('arrow-up-right');
@@ -30,7 +34,7 @@ const initialMatchesCount = initialCategory
 
 <section
   id="gallery-section"
-  class="gallery-section"
+  class:list={['gallery-section', { 'show-card-categories': !initialCategory }]}
   aria-labelledby="toolbar-heading"
   data-site-title={settings.site_title}
   data-initial-category={initialCategory || ''}
@@ -97,6 +101,9 @@ const initialMatchesCount = initialCategory
       tools.map((tool) => {
         const firstLetter = tool.data.name.trim().charAt(0).toUpperCase() || '?';
         const toolCategories = tool.data.categories.map(slugify);
+        const toolCategoryNames = toolCategories.map(
+          (slug) => categoryNames.get(slug) ?? slug.replace(/-/g, ' ')
+        );
         const isInitialVisible = !initialCategory || toolCategories.includes(initialCategory);
         return (
           <a
@@ -128,7 +135,15 @@ const initialMatchesCount = initialCategory
               </div>
 
               <div class="tool-name-row">
-                <span class="tool-name">{tool.data.name}</span>
+                <div class="tool-name-group">
+                  <span class="tool-name-lead">
+                    <span class="tool-name">{tool.data.name}</span>
+                    <span class="tool-sep" aria-hidden="true">•</span>
+                  </span>
+                  {toolCategoryNames.map((name) => (
+                    <span class="tool-category">{name}</span>
+                  ))}
+                </div>
                 <span class="tool-arrow" aria-hidden="true">
                   <Fragment set:html={arrowUpRightSvg} />
                 </span>
@@ -297,7 +312,8 @@ const initialMatchesCount = initialCategory
       }
     });
 
-    // The hero line belongs to "All categories" only
+    // The hero line and the card category labels belong to "All categories" only
+    gallerySection?.classList.toggle('show-card-categories', slug === '');
     if (siteHero) siteHero.hidden = slug !== '';
 
     document.title = slug ? `${matchedName} | ${siteTitle}` : siteTitle;

@@ -975,6 +975,55 @@ img {
   color: var(--color-white);
 }
 
+/* Name and categories share a wrapping row. The "•" stays with the name. */
+.tool-name-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-8);
+  flex: 1;
+  min-width: 0;
+}
+
+.tool-name-lead {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Category labels only exist under "All categories" */
+.tool-sep,
+.tool-category {
+  display: none;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--color-grey);
+  white-space: nowrap;
+}
+
+.show-card-categories .tool-sep,
+.show-card-categories .tool-category {
+  display: inline;
+}
+
+/* 4px between the "•" and the first category. The row gap is 16px between
+   categories, so pull the name group in by 12px (16px - 4px). */
+.show-card-categories .tool-name-lead {
+  margin-right: -4px;
+}
+
+.show-card-categories .tool-name-row {
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.show-card-categories .tool-card {
+  gap: var(--space-8);
+}
+
+
 .tool-arrow {
   width: 16px;
   height: 16px;
