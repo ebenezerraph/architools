@@ -258,12 +258,20 @@ const socialPreviewUrl = socialPreviewPath
       let mobileMenuTimer: number | undefined;
       let lockedScrollY = 0;
       let pageScrollLocked = false;
+      let scrollWasReset = false;
+
+      // A new category resets the scroll to the top. If that happened while the
+      // menu was open, closing the menu must not restore the old position.
+      window.addEventListener('architools:scroll-reset', () => {
+        scrollWasReset = true;
+      });
 
       // Fixing the body is the reliable way to stop the page scrolling behind
       // the menu on iOS Safari. The scroll position is saved and restored.
       function lockPageScroll() {
         if (pageScrollLocked) return;
         lockedScrollY = window.scrollY;
+        scrollWasReset = false;
         document.body.style.top = `-${lockedScrollY}px`;
         document.body.classList.add('is-menu-open');
         pageScrollLocked = true;
@@ -273,7 +281,8 @@ const socialPreviewUrl = socialPreviewPath
         if (!pageScrollLocked) return;
         document.body.classList.remove('is-menu-open');
         document.body.style.top = '';
-        window.scrollTo(0, lockedScrollY);
+        window.scrollTo(0, scrollWasReset ? 0 : lockedScrollY);
+        scrollWasReset = false;
         pageScrollLocked = false;
       }
 

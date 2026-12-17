@@ -378,6 +378,9 @@ const initialMatchesCount = initialCategory
     applyFilters();
     if (resetScroll) {
       window.scrollTo(0, 0);
+      // Tells the mobile menu not to put the old scroll position back when it
+      // closes, which would undo the reset.
+      window.dispatchEvent(new CustomEvent('architools:scroll-reset'));
     }
   }
 
