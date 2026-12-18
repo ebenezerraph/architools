@@ -20,10 +20,12 @@ const creditUrl = (settings.credit_url || '').trim();
 const chevronDownSvg = getLucideIcon('chevron-down');
 
 // Social preview (Open Graph / Twitter)
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const SITE_URL = 'https://architools.co';
+const base = Astro.site ?? new URL(SITE_URL);
+const canonicalUrl = new URL(Astro.url.pathname, base).href;
 const socialPreviewPath = (settings.social_preview || '').trim();
 const socialPreviewUrl = socialPreviewPath
-  ? new URL(socialPreviewPath, Astro.site ?? Astro.url).href
+  ? new URL(socialPreviewPath, base).href
   : '';
 ---
 

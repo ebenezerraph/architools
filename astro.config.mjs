@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://archi-tools.pages.dev',
+  site: 'https://architools.co',
   output: 'static',
   build: {
     format: 'directory',
