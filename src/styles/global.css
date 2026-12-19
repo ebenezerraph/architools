@@ -636,7 +636,7 @@ img {
 
 .ad-slot {
   width: 100%;
-  height: 160px;
+  height: 142.17px;
   background-color: var(--color-white);
   overflow: hidden;
   display: block;
@@ -899,13 +899,14 @@ img {
   text-decoration: none;
 }
 
-/* No focus ring around the card on touch devices or small screens. The image
-   zoom, arrow and white description still show which card is focused. */
+/* On touch devices and small screens (up to 1024px) the focus ring is made
+   transparent instead of removed. On the cards, the image zoom, arrow and
+   white description still show which one is focused. */
 @media (max-width: 1024px),
 (hover: none),
 (pointer: coarse) {
-  .tool-card:focus-visible {
-    outline: none;
+  :focus-visible {
+    outline-color: transparent;
   }
 }
 
@@ -923,7 +924,7 @@ img {
 .tool-thumb {
   position: relative;
   width: 100%;
-  aspect-ratio: 253 / 160;
+  aspect-ratio: 253 / 142.17;
   border-radius: var(--radius-8);
   overflow: hidden;
   background-color: var(--color-black-700);
@@ -1119,7 +1120,7 @@ img {
   justify-content: center;
   flex: 1;
   gap: var(--space-8);
-  min-height: 160px;
+  min-height: 142.17px;
   width: 100%;
   text-align: center;
 }
@@ -1291,7 +1292,7 @@ img {
   }
 
   /* The banner is a wide image, so let it keep its own proportions on phones
-   * instead of cropping it to the fixed 160px desktop height. */
+   * instead of cropping it to the fixed 142.17px desktop height. */
   .ad-slot {
     height: auto;
   }
