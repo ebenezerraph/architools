@@ -1,9 +1,9 @@
 :root {
   /* Colors */
-  --color-black-900: #0a0a0a;
-  --color-black-800: #171717;
-  --color-black-700: #262626;
-  --color-grey: #a3a3a3;
+  --color-black-900: #0F0F0F;
+  --color-black-800: #212121;
+  --color-black-700: #303030;
+  --color-grey: #ADADAD;
   --color-white: #fafafa;
 
   /* Typography */
@@ -34,7 +34,7 @@
   --sidebar-width-collapsed: 56px;
 
   /* Shadows */
-  --shadow-toolbar: 0 2px 6px 1px rgba(10, 10, 10, 0.2);
+  --shadow-toolbar: 0 2px 6px 1px rgba(15, 15, 15, 0.25);
 
   /* Transitions
    * Entered states use --ease-enter (ease-out), rest states use --ease-exit (ease-in).
