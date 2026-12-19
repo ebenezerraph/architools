@@ -2,7 +2,7 @@
 
 A curated directory of modern architecture tools and resources. Architools collects the good ones in one place, so students and professionals can find what they need without digging through scattered lists and search results.
 
-**Live site:** https://archi-tools.pages.dev
+**Live site:** https://architools.co
 
 ## What it is
 
