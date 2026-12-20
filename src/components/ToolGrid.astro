@@ -27,9 +27,16 @@ const hammerFallbackSvg = !hasNoToolsIllustration ? getLucideIcon('hammer') : ''
 const loaderFallbackSvg = !hasLoaderIllustration ? getLucideIcon('hourglass') : '';
 const funnelXFallbackSvg = !hasNoResultsIllustration ? getLucideIcon('funnel-x') : '';
 
-const initialMatchesCount = initialCategory
-  ? tools.filter((t) => t.data.categories.map(slugify).includes(initialCategory)).length
-  : tools.length;
+// How many tools load first. "Load more" adds this many each time. Keep it a
+// multiple of 12 so every row is full at 4, 3, 2 and 1 columns.
+const TOOLS_PER_PAGE = 12;
+
+const initialMatches = initialCategory
+  ? tools.filter((t) => t.data.categories.map(slugify).includes(initialCategory))
+  : tools;
+const initialMatchesCount = initialMatches.length;
+const initialVisibleIds = new Set(initialMatches.slice(0, TOOLS_PER_PAGE).map((t) => t.id));
+const hasMoreInitially = initialMatchesCount > TOOLS_PER_PAGE;
 ---
 
 <section
@@ -38,6 +45,7 @@ const initialMatchesCount = initialCategory
   aria-labelledby="toolbar-heading"
   data-site-title={settings.site_title}
   data-initial-category={initialCategory || ''}
+  data-page-size={TOOLS_PER_PAGE}
 >
   <div id="toolbar-sentinel" class="toolbar-sentinel" aria-hidden="true"></div>
   <div id="toolbar" class="toolbar">
@@ -104,13 +112,13 @@ const initialMatchesCount = initialCategory
         const toolCategoryNames = toolCategories.map(
           (slug) => categoryNames.get(slug) ?? slug.replace(/-/g, ' ')
         );
-        const isInitialVisible = !initialCategory || toolCategories.includes(initialCategory);
+        const isInitialVisible = initialVisibleIds.has(tool.id);
         return (
           <a
             href={tool.data.url}
             target="_blank"
             rel="noopener"
-            class="tool-card"
+            class:list={['tool-card', { 'is-pending': isInitialVisible }]}
             data-price={tool.data.price}
             data-categories={toolCategories.join(',')}
             hidden={!isInitialVisible}
@@ -158,6 +166,10 @@ const initialMatchesCount = initialCategory
         );
       })
     }
+  </div>
+
+  <div id="load-more-wrap" class="load-more-wrap" hidden={!hasMoreInitially}>
+    <button id="load-more" type="button" class="load-more-btn">Load more</button>
   </div>
 
   <div id="empty-state-no-tools" class="empty-state" hidden={initialMatchesCount > 0}>
@@ -218,6 +230,14 @@ const initialMatchesCount = initialCategory
   </div>
 </section>
 
+<noscript>
+  <style>
+    .tool-card.is-pending {
+      opacity: 1;
+    }
+  </style>
+</noscript>
+
 <script>
   const gallerySection = document.getElementById('gallery-section');
   const toolbarHeading = document.getElementById('toolbar-heading');
@@ -229,6 +249,8 @@ const initialMatchesCount = initialCategory
   const defaultPillOrder = [...pills];
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.tool-card'));
   const toolGrid = document.getElementById('tool-grid');
+  const loadMoreWrap = document.getElementById('load-more-wrap');
+  const loadMoreBtn = document.getElementById('load-more');
   const emptyStateNoTools = document.getElementById('empty-state-no-tools');
   const emptyStateNoResults = document.getElementById('empty-state-no-results');
   const advertiseState = document.getElementById('advertise-state');
@@ -244,6 +266,14 @@ const initialMatchesCount = initialCategory
   const initialCategory = gallerySection?.dataset.initialCategory || '';
   const selectedPrices = new Set<string>();
   let activeCategory = initialCategory;
+
+  // Paging: how many tools load first, and how many more each click adds.
+  const PAGE_SIZE = Number(gallerySection?.dataset.pageSize) || 12;
+  let visibleLimit = PAGE_SIZE;
+
+  // Card entrance: each card in a row starts this much after the one before it.
+  const CARD_STAGGER_MS = 75;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function getCategoryFromUrl(): string {
     const params = new URLSearchParams(window.location.search);
@@ -284,6 +314,7 @@ const initialMatchesCount = initialCategory
   function showAdvertiseState() {
     if (!advertiseState) return;
     if (toolGrid) toolGrid.hidden = true;
+    if (loadMoreWrap) loadMoreWrap.hidden = true;
     if (emptyStateNoTools) emptyStateNoTools.hidden = true;
     if (emptyStateNoResults) emptyStateNoResults.hidden = true;
     advertiseState.hidden = false;
@@ -328,31 +359,94 @@ const initialMatchesCount = initialCategory
     return { matchesCategory, visible: matchesCategory && matchesPrice };
   }
 
-  function applyFilters() {
+  // Number of columns the grid currently has (4, 3, 2 or 1 depending on the
+  // screen), read from the browser so it always matches the layout.
+  function getColumnCount(): number {
+    if (!toolGrid) return 1;
+    const tracks = getComputedStyle(toolGrid).gridTemplateColumns.trim().split(/\s+/);
+    return tracks[0] ? tracks.length : 1;
+  }
+
+  // Fades the cards in from the bottom. Within a row each card starts
+  // CARD_STAGGER_MS after the one before it, and the delay starts again at the
+  // first card of every row. With a single column (mobile) every card is its
+  // own row, so the rows follow one another instead. `from` is the index (in
+  // the list of shown cards) of the first card that should animate.
+  function animateCards(shown: HTMLElement[], from: number) {
+    if (reducedMotion.matches || from < 0) return;
+    const columns = getColumnCount();
+    const targets = shown.slice(from);
+
+    // Remove first so a card that is still animating starts over.
+    targets.forEach((card) => card.classList.remove('is-appearing'));
+    void toolGrid?.offsetWidth;
+
+    targets.forEach((card, offset) => {
+      const index = from + offset;
+      const rowStart = index - (index % columns);
+      const firstInRow = Math.max(rowStart, from);
+      const steps = columns === 1 ? index - from : index - firstInRow;
+      card.style.setProperty('--appear-delay', `${steps * CARD_STAGGER_MS}ms`);
+      card.classList.add('is-appearing');
+    });
+  }
+
+  type AnimateMode = 'all' | 'new' | 'none';
+
+  // Shows the first `visibleLimit` tools that match the category and filters.
+  // `animate` decides which cards fade in: every shown card, only the ones that
+  // were not shown before (Load more), or none.
+  function applyFilters(options: { animate?: AnimateMode } = {}) {
+    const { animate = 'none' } = options;
+
     if (advertiseState) {
       advertiseState.hidden = true;
     }
+
+    const shownBefore = new Set(cards.filter((card) => !card.hidden));
     let categoryMatches = 0;
-    let visibleCount = 0;
+    const matching: HTMLElement[] = [];
 
     cards.forEach((card) => {
       const { matchesCategory, visible } = cardMatches(card);
       if (matchesCategory) categoryMatches += 1;
-      card.hidden = !visible;
-      if (visible) visibleCount += 1;
+      if (visible) matching.push(card);
+    });
+
+    const shown = matching.slice(0, visibleLimit);
+    const shownSet = new Set(shown);
+
+    cards.forEach((card) => {
+      card.hidden = !shownSet.has(card);
+      // Cards waiting for their first animation, or still mid-animation, are
+      // reset so they never get stuck invisible.
+      card.classList.remove('is-pending');
+      if (card.hidden) card.classList.remove('is-appearing');
     });
 
     if (toolGrid) {
-      toolGrid.hidden = visibleCount === 0;
+      toolGrid.hidden = shown.length === 0;
+    }
+    if (loadMoreWrap) {
+      loadMoreWrap.hidden = matching.length <= visibleLimit;
     }
     if (emptyStateNoTools) {
       emptyStateNoTools.hidden = categoryMatches > 0;
     }
     if (emptyStateNoResults) {
-      emptyStateNoResults.hidden = categoryMatches === 0 || visibleCount > 0;
+      emptyStateNoResults.hidden = categoryMatches === 0 || matching.length > 0;
     }
 
     updateFilterTrigger();
+
+    if (animate === 'all') {
+      animateCards(shown, 0);
+    } else if (animate === 'new') {
+      animateCards(
+        shown,
+        shown.findIndex((card) => !shownBefore.has(card))
+      );
+    }
   }
 
   // The filter button reflects the current selection.
@@ -375,7 +469,9 @@ const initialMatchesCount = initialCategory
     if (toolbarHeading && currentHeading !== null) {
       toolbarHeading.textContent = currentHeading;
     }
-    applyFilters();
+    // A new category or filter starts again from the first page.
+    visibleLimit = PAGE_SIZE;
+    applyFilters({ animate: 'all' });
     if (resetScroll) {
       window.scrollTo(0, 0);
       // Tells the mobile menu not to put the old scroll position back when it
@@ -412,8 +508,9 @@ const initialMatchesCount = initialCategory
     if (toolbarHeading) {
       toolbarHeading.textContent = matchedName;
     }
-    applyFilters();
   }
+  // First paint of the grid: the cards fade in one row at a time.
+  applyFilters({ animate: 'all' });
   const initialParams = new URLSearchParams(window.location.search);
   if (initialParams.has('category')) {
     const url = new URL(window.location.href);
@@ -464,6 +561,25 @@ const initialMatchesCount = initialCategory
       }
     });
   }
+
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      const shownBefore = new Set(cards.filter((card) => !card.hidden));
+      visibleLimit += PAGE_SIZE;
+      applyFilters({ animate: 'new' });
+      // The button may disappear, so move focus to the first new card.
+      const firstNew = cards.find((card) => !card.hidden && !shownBefore.has(card));
+      firstNew?.focus({ preventScroll: true });
+    });
+  }
+
+  // Drop the animation class once it has finished (or was cancelled).
+  ['animationend', 'animationcancel'].forEach((type) => {
+    toolGrid?.addEventListener(type, (e) => {
+      const card = e.target as HTMLElement;
+      if (card.classList.contains('tool-card')) card.classList.remove('is-appearing');
+    });
+  });
 
   pills.forEach((pill) => {
     pill.addEventListener('click', () => {

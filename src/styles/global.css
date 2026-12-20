@@ -914,6 +914,29 @@ img {
   display: none;
 }
 
+/* Card entrance: fades in from the bottom. The delay is set per card from the
+ * script so each row staggers. */
+@keyframes card-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Cards in the first paint wait invisible until the script starts them. */
+.tool-card.is-pending {
+  opacity: 0;
+}
+
+.tool-card.is-appearing {
+  animation: card-appear var(--duration-slow) var(--ease-enter) var(--appear-delay, 0ms) backwards;
+}
+
 .tool-card-preview {
   display: flex;
   flex-direction: column;
@@ -1019,6 +1042,16 @@ img {
   display: inline;
 }
 
+/* A "|" between categories. It sits at the end of each category except the
+ * last, so when the row wraps a line never starts with a "|". The second
+ * content value marks it as decoration so screen readers skip it. */
+.tool-category:not(:last-child)::after {
+  content: '|';
+  content: '|' / '';
+  margin-left: var(--space-4);
+  margin-right: calc(var(--space-4) * -1);
+}
+
 /* 4px between the "•" and the first category. The row gap is 8px between
    categories, so pull the name group in by 4px (8px - 4px). */
 .show-card-categories .tool-name-lead {
@@ -1110,6 +1143,43 @@ img {
   font-size: 12px;
   font-weight: 400;
   line-height: 1;
+}
+
+/* Load more */
+.load-more-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: var(--space-16);
+}
+
+.load-more-wrap[hidden] {
+  display: none;
+}
+
+.load-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 8px 12px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-black-800);
+  color: var(--color-grey);
+  box-shadow: inset 0 0 0 var(--stroke-width) var(--color-black-800);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  transition: background-color var(--duration-base) var(--ease-exit), color var(--duration-base) var(--ease-exit), box-shadow var(--duration-base) var(--ease-exit);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .load-more-btn:hover {
+    background-color: var(--color-black-700);
+    color: var(--color-white);
+    box-shadow: inset 0 0 0 var(--stroke-width) var(--color-black-700);
+    transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
+  }
 }
 
 /* Empty States */
@@ -1349,6 +1419,11 @@ img {
   .empty-state {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+
+  .load-more-wrap {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 
   .empty-state {
