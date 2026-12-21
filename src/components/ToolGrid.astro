@@ -131,7 +131,7 @@ const hasMoreInitially = initialMatchesCount > TOOLS_PER_PAGE;
                       src={tool.data.thumbnail}
                       alt={`${tool.data.name} preview`}
                       class="tool-thumb-img"
-                      loading="lazy"
+                      loading={isInitialVisible ? 'eager' : 'lazy'}
                     />
                     <span class="tool-thumb-overlay" aria-hidden="true"></span>
                   </>
@@ -367,27 +367,86 @@ const hasMoreInitially = initialMatchesCount > TOOLS_PER_PAGE;
     return tracks[0] ? tracks.length : 1;
   }
 
+  const IMAGE_WAIT_TIMEOUT_MS = 1500;
+  let animationGeneration = 0;
+
+  function waitForImage(img: HTMLImageElement): Promise<void> {
+    if (img.loading === 'lazy') {
+      img.loading = 'eager';
+    }
+    if (img.complete) {
+      if (img.naturalWidth === 0) return Promise.resolve();
+      return typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      const done = () => {
+        img.removeEventListener('load', onLoad);
+        img.removeEventListener('error', done);
+        resolve();
+      };
+      const onLoad = () => {
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {}).finally(done);
+        } else {
+          done();
+        }
+      };
+      img.addEventListener('load', onLoad, { once: true });
+      img.addEventListener('error', done, { once: true });
+    });
+  }
+
+  function waitForThumbnails(targets: HTMLElement[]): Promise<void> {
+    const imgs = targets
+      .slice(0, PAGE_SIZE)
+      .map((card) => card.querySelector<HTMLImageElement>('.tool-thumb-img'))
+      .filter((img): img is HTMLImageElement => img !== null);
+
+    if (imgs.length === 0) return Promise.resolve();
+
+    const allLoaded = Promise.all(imgs.map(waitForImage)).then(() => {});
+    const timeout = new Promise<void>((resolve) => {
+      window.setTimeout(resolve, IMAGE_WAIT_TIMEOUT_MS);
+    });
+    return Promise.race([allLoaded, timeout]);
+  }
+
   // Fades the cards in from the bottom. Within a row each card starts
   // CARD_STAGGER_MS after the one before it, and the delay starts again at the
   // first card of every row. With a single column (mobile) every card is its
   // own row, so the rows follow one another instead. `from` is the index (in
   // the list of shown cards) of the first card that should animate.
   function animateCards(shown: HTMLElement[], from: number) {
-    if (reducedMotion.matches || from < 0) return;
-    const columns = getColumnCount();
+    const generation = ++animationGeneration;
+    if (from < 0) return;
     const targets = shown.slice(from);
+    if (targets.length === 0) return;
 
-    // Remove first so a card that is still animating starts over.
-    targets.forEach((card) => card.classList.remove('is-appearing'));
-    void toolGrid?.offsetWidth;
+    if (reducedMotion.matches) {
+      targets.forEach((card) => card.classList.remove('is-pending'));
+      return;
+    }
 
-    targets.forEach((card, offset) => {
-      const index = from + offset;
-      const rowStart = index - (index % columns);
-      const firstInRow = Math.max(rowStart, from);
-      const steps = columns === 1 ? index - from : index - firstInRow;
-      card.style.setProperty('--appear-delay', `${steps * CARD_STAGGER_MS}ms`);
-      card.classList.add('is-appearing');
+    // Hold target cards invisible until the first 12 thumbnails are ready.
+    targets.forEach((card) => {
+      card.classList.remove('is-appearing');
+      card.classList.add('is-pending');
+    });
+
+    waitForThumbnails(targets).then(() => {
+      if (generation !== animationGeneration) return;
+      const columns = getColumnCount();
+      void toolGrid?.offsetWidth;
+
+      targets.forEach((card, offset) => {
+        const index = from + offset;
+        const rowStart = index - (index % columns);
+        const firstInRow = Math.max(rowStart, from);
+        const steps = columns === 1 ? index - from : index - firstInRow;
+        card.style.setProperty('--appear-delay', `${steps * CARD_STAGGER_MS}ms`);
+        card.classList.remove('is-pending');
+        card.classList.add('is-appearing');
+      });
     });
   }
 
@@ -446,6 +505,8 @@ const hasMoreInitially = initialMatchesCount > TOOLS_PER_PAGE;
         shown,
         shown.findIndex((card) => !shownBefore.has(card))
       );
+    } else {
+      animationGeneration += 1;
     }
   }
 
