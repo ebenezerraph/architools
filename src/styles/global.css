@@ -1161,22 +1161,22 @@ img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 24px;
-  padding: 6px 8px;
+  height: 32px;
+  padding: 8px 12px;
   border-radius: var(--radius-full);
   background-color: var(--color-black-800);
   color: var(--color-grey);
   box-shadow: inset 0 0 0 var(--stroke-width) var(--color-black-800);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 400;
   line-height: 1;
   transition: background-color var(--duration-base) var(--ease-exit), color var(--duration-base) var(--ease-exit), box-shadow var(--duration-base) var(--ease-exit);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .load-more-btn:hover {
-    background-color: var(--color-black-700);
     color: var(--color-white);
+    background-color: var(--color-black-700);
     box-shadow: inset 0 0 0 var(--stroke-width) var(--color-black-700);
     transition: background-color var(--duration-base) var(--ease-enter), color var(--duration-base) var(--ease-enter), box-shadow var(--duration-base) var(--ease-enter);
   }
