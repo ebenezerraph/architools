@@ -1161,13 +1161,14 @@ img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-6) var(--space-8);
+  height: 24px;
+  padding: 6px 8px;
   border-radius: var(--radius-full);
   background-color: var(--color-black-800);
   color: var(--color-grey);
   box-shadow: inset 0 0 0 var(--stroke-width) var(--color-black-800);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1;
   transition: background-color var(--duration-base) var(--ease-exit), color var(--duration-base) var(--ease-exit), box-shadow var(--duration-base) var(--ease-exit);
 }
