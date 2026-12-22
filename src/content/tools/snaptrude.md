@@ -8,6 +8,7 @@ categories:
   - cad.json
   - 3d-modelling.json
   - bim.json
+  - site-analysis.json
 price: Freemium
 thumbnail: /thumbnails/snaptrude.webp
 added: 2026-12-14T13:45
