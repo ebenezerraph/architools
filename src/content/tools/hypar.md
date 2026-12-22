@@ -2,8 +2,8 @@
 name: Hypar
 url: https://hypar.io
 description: >-
-  An easy and fun web-based 3D space planning with AI integration and support
-  for Revit and Rhino exports. 
+  A web-based 3D space planning tool for early-stage building layouts, with
+  built-in AI assistance and export to Revit and Rhino for detailed modelling.
 categories:
   - 3d-modelling.json
 price: Freemium
