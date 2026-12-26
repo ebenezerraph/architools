@@ -45,7 +45,9 @@ const creditUrl = (settings.credit_url || '').trim();
 
   <p id="site-hero" class="site-hero" hidden={activeSlug !== null}>
     <span>
-      {heroText} by{' '}
+      {heroText}
+      <br />
+      by{' '}
       {creditUrl ? (
         <a href={creditUrl} class="page-footer-link hero-credit" target="_blank" rel="noopener">
           {creditName}
