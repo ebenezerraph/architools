@@ -79,7 +79,21 @@ const socialPreviewUrl = socialPreviewPath
         <slot />
         <footer class="page-footer">
           <SocialLinks />
-          &copy; {currentYear} Architools
+          &copy; {currentYear}. {copyrightText}{' '}
+          {
+            creditUrl ? (
+              <a
+                href={creditUrl}
+                class="page-footer-link"
+                target="_blank"
+                rel="noopener"
+              >
+                {creditName}
+              </a>
+            ) : (
+              creditName
+            )
+          }
         </footer>
       </main>
 
