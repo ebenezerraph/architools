@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Sidebar from '../components/Sidebar.astro';
 import MobileNav from '../components/MobileNav.astro';
 import Header from '../components/Header.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 import settings from '../content/settings.json';
 import { getLucideIcon } from '../utils/icons';
 
@@ -77,21 +78,7 @@ const socialPreviewUrl = socialPreviewPath
         <Header activeSlug={activeSlug} />
         <slot />
         <footer class="page-footer">
-          &copy; {currentYear}. {copyrightText}{' '}
-          {
-            creditUrl ? (
-              <a
-                href={creditUrl}
-                class="page-footer-link"
-                target="_blank"
-                rel="noopener"
-              >
-                {creditName}
-              </a>
-            ) : (
-              creditName
-            )
-          }
+          <SocialLinks />
         </footer>
       </main>
 

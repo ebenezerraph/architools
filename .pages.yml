@@ -211,6 +211,22 @@ content:
         pattern:
           regex: "^https?://.+"
           message: "Must be a valid URL starting with http:// or https://"
+      - name: socials
+        label: Social Links
+        type: object
+        fields:
+          - name: linkedin_url
+            label: LinkedIn URL
+            type: string
+            required: false
+          - name: x_url
+            label: X URL
+            type: string
+            required: false
+          - name: instagram_url
+            label: Instagram URL
+            type: string
+            required: false
       - name: ad_banner
         label: Ad Banner
         type: object

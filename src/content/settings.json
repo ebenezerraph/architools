@@ -9,5 +9,10 @@
   "credit_url": "https://ebenezerraph.framer.website/",
   "ad_banner": {
     "enabled": false
+  },
+  "socials": {
+    "linkedin_url": "https://www.linkedin.com/company/architoolsco/",
+    "x_url": "https://x.com/architoolsco",
+    "instagram_url": "https://www.instagram.com/architoolsco/"
   }
 }

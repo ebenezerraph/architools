@@ -16,6 +16,10 @@ const rawAdvertiseUrl = (settings.advertise_url || '').trim();
 const advertiseComingSoon = rawAdvertiseUrl === '' || rawAdvertiseUrl === '#';
 const advertiseUrl = advertiseComingSoon ? '#' : rawAdvertiseUrl;
 const submitToolUrl = settings.submit_tool_url || '#';
+// The hero reads as one sentence, so drop the description's closing full stop
+const heroText = settings.meta_description.replace(/\.\s*$/, '');
+const creditName = settings.credit_name || 'Ebenezer Raphael';
+const creditUrl = (settings.credit_url || '').trim();
 ---
 
 <header class="site-header">
@@ -40,7 +44,16 @@ const submitToolUrl = settings.submit_tool_url || '#';
   </div>
 
   <p id="site-hero" class="site-hero" hidden={activeSlug !== null}>
-    <span>{settings.meta_description}</span>
+    <span>
+      {heroText} by{' '}
+      {creditUrl ? (
+        <a href={creditUrl} class="page-footer-link hero-credit" target="_blank" rel="noopener">
+          {creditName}
+        </a>
+      ) : (
+        creditName
+      )}
+    </span>
   </p>
 
   {
@@ -57,3 +70,13 @@ const submitToolUrl = settings.submit_tool_url || '#';
     )
   }
 </header>
+<style>
+  .site-hero {
+    height: auto;
+    min-height: 40px;
+  }
+
+  .hero-credit {
+    white-space: nowrap;
+  }
+</style>
