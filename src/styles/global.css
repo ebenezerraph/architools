@@ -614,7 +614,7 @@ img {
 /* Little hero line above the ad banner. Same text style as the tool card names. */
 .site-hero {
   align-self: stretch;
-  height: 40px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
