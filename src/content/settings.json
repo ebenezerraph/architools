@@ -6,13 +6,13 @@
   "submit_tool_url": "https://ebenezerraph.notion.site/434c062490b981f48667ddcfe2811004?pvs=105",
   "copyright_text": "Built by",
   "credit_name": "Ebenezer Raphael",
-  "credit_url": "https://ebenezerraph.framer.website/",
-  "ad_banner": {
-    "enabled": false
-  },
+  "credit_url": "https://ebenezerraph.pages.dev/",
   "socials": {
     "linkedin_url": "https://www.linkedin.com/company/architoolsco/",
     "x_url": "https://x.com/architoolsco",
     "instagram_url": "https://www.instagram.com/architoolsco/"
+  },
+  "ad_banner": {
+    "enabled": false
   }
 }
